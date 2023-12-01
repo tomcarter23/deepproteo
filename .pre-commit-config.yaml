@@ -36,20 +36,6 @@ repos:
               "-rn", # Only display messages
               "-sn", # Don't display the score
               "--extension-pkg-allow-list",
-              "deepproteo,pydantic",
-              "--load-plugins=pylint_pydantic"
+              "deepproteo",
           ]
-  
-  - repo: https://github.com/PyCQA/pydocstyle
-    rev: 6.2.0
-    hooks:
-      - id: pydocstyle
-        name: pydocstyle
-        entry: pydocstyle
-        language: python
-        types: [python]
-        args: [--config=pyproject.toml]
-        exclude: "tests|docs|evaluation|_test.py$"
-        additional_dependencies:
-          - "toml"
 ...
