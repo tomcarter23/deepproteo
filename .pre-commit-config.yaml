@@ -1,0 +1,55 @@
+---
+files: '^src/deepproteo/.*'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.2.0
+    hooks:
+      - id: check-yaml
+        args: [ --allow-multiple-documents ]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+  - repo: https://github.com/pycqa/isort
+    rev: 5.12.0
+    hooks:
+      - id: isort
+  - repo: https://github.com/psf/black
+    rev: 22.3.0
+    hooks:
+      - id: black
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.5.1
+    hooks:
+      - id: mypy
+        args: [ --install-types, --non-interactive ]
+        additional_dependencies:
+          - "pydantic"
+  - repo: local
+    hooks:
+      - id: pylint
+        name: pylint
+        entry: pylint
+        language: system
+        types: [ python ]
+        args:
+          [
+              "-rn", # Only display messages
+              "-sn", # Don't display the score
+              "--extension-pkg-allow-list",
+              "deepproteo,pydantic",
+              "--load-plugins=pylint_pydantic"
+          ]
+  
+  - repo: https://github.com/PyCQA/pydocstyle
+    rev: 6.2.0
+    hooks:
+      - id: pydocstyle
+        name: pydocstyle
+        entry: pydocstyle
+        language: python
+        types: [python]
+        args: [--config=pyproject.toml]
+        exclude: "tests|docs|evaluation|_test.py$"
+        additional_dependencies:
+          - "toml"
+...
