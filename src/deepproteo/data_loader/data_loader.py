@@ -1,0 +1,73 @@
+"""Module dedicated to the DataLoader class."""
+from typing import Dict, Tuple
+
+import numpy as np
+import tensorflow as tf
+import os
+import pandas as pd
+
+
+class DataLoader:
+    """DataLoader for the protein dataset."""
+
+    def __init__(self, word2id: Dict[str, int], fam2label: Dict[str, int], max_len: int, data_path: os.path, split: str):
+        self.word2id = word2id
+        self.fam2label = fam2label
+        self.max_len = max_len
+
+        self.data, self.label = self.reader(partition=split, data_path=data_path)
+
+    @staticmethod
+    def reader(partition: str, data_path: os.path) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        """Read data from files."""
+
+        data = []
+        for file_name in os.listdir(os.path.join(data_path, partition)):
+            with open(os.path.join(data_path, partition, file_name)) as file:
+                data.append(pd.read_csv(file, index_col=None, usecols=["sequence", "family_accession"]))
+
+        all_data = pd.concat(data)
+
+        return all_data["sequence"], all_data["family_accession"]
+
+    def generate_dataset(self) -> tf.data.Dataset:
+        """Generator that yields data."""
+
+        for index in range(len(self.data)):
+            # Get sequence and label
+            seq = self.preprocess_seq(self.data.iloc[index])
+
+            label = self.preprocess_label(self.fam2label.get(self.label.iloc[index], self.fam2label['<unk>']))
+
+            yield {'sequence': seq, 'target': label}
+
+    def preprocess_seq(self, text):
+        """Preprocess text."""
+        seq = []
+
+        # Encode into IDs
+        for word in text[:self.max_len]:
+            seq.append(self.word2id.get(word, self.word2id['<unk>']))
+
+        # Pad to maximal length
+        if len(seq) < self.max_len:
+            seq += [self.word2id['<pad>'] for _ in range(self.max_len - len(seq))]
+
+        # Convert list into tensor
+        seq = tf.convert_to_tensor(np.array(seq))
+
+        # One-hot encode
+        one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
+
+        # Permute channel (one-hot) dim first
+        one_hot_seq = tf.transpose(one_hot_seq, [0, 1])
+
+        return one_hot_seq
+
+    def preprocess_label(self, label):
+        """Preprocess label."""
+        label = tf.convert_to_tensor(np.array(label))
+
+        one_hot_label = tf.one_hot(label, depth=len(self.fam2label))
+
+        return one_hot_label

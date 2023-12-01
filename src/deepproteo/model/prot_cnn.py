@@ -7,7 +7,7 @@ from tensorflow import keras
 from .residual_block import ResidualBlock
 
 
-class ProtCNN(keras.Model):
+class ProtCNN(keras.layers.Layer):
     """Implementation of the ProtCNN.
 
     Args:
@@ -38,6 +38,7 @@ class ProtCNN(keras.Model):
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
         """Pass inputs through ProtCNN."""
+        #print(inputs)
         x = self.conv_1(inputs)
         x = self.residual_block_1(x)
         x = self.residual_block_2(x)
