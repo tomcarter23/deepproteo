@@ -1,3 +1,4 @@
+"""Module providing the ResidualBlock component of ProtCNN."""
 from typing import Any, Dict, Optional
 
 import tensorflow as tf
@@ -13,27 +14,27 @@ class ResidualBlock(keras.layers.Layer):
     """
 
     def __init__(
-        self,
-        dilation: Optional[int] = 1,
-        name: str = "ResidualBlock",
-        **kwargs
+        self, out_channels: int, dilation: Optional[int] = 1, name: str = "ResidualBlock", **kwargs
     ):
-        """Initialise Residual layer."""
-
+        """Initialize residual block."""
         super().__init__(name=name, **kwargs)
+        self.out_channels = out_channels
         self.dilation = dilation
 
         self.activation = keras.layers.ReLU()
 
         self.batch_norm_1 = keras.layers.BatchNormalization()
-        self.conv_1 = keras.layers.Conv1D(kernel_size=3, use_bias=False, padding=self.dilation)  # need to figure out dilation
+        self.conv_1 = keras.layers.Conv1D(
+            filters=self.out_channels, kernel_size=3, use_bias=False, dilation_rate=self.dilation
+        )  # need to figure out dilation
 
         self.batch_norm_2 = keras.layers.BatchNormalization()
-        self.conv_2 = keras.layers.Conv1D(kernel_size=3, use_bias=False, padding=1)
+        self.conv_2 = keras.layers.Conv1D(
+            filters=self.out_channels, kernel_size=3, use_bias=False, dilation_rate=1
+        )
 
     def call(self, inputs, *args, **kwargs):
-        """Pass inputs through residual layer.
-        """
+        """Pass inputs through residual layer."""
         residual = inputs
 
         x = self.batch_norm_1(inputs)
@@ -49,18 +50,16 @@ class ResidualBlock(keras.layers.Layer):
         return x
 
     def build(self, input_shape: tf.TensorShape) -> None:
-        """Build the residual layer calling build sub layers"""
+        """Build the residual layer calling build sub layers."""
         self.batch_norm_1.build(input_shape=input_shape)
         conv_1_input_shape = self.batch_norm_1.compute_output_shape(input_shape=input_shape)
         self.conv_1.build(input_shape=conv_1_input_shape)
 
-        batch_norm_2_input_shape = self.conv_1.compute_output_shape(
-            input_shape=conv_1_input_shape
-        )
-        self.batch_norm_2.build(
+        batch_norm_2_input_shape = self.conv_1.compute_output_shape(input_shape=conv_1_input_shape)
+        self.batch_norm_2.build(input_shape=batch_norm_2_input_shape)
+        conv_2_input_shape = self.batch_norm_2.compute_output_shape(
             input_shape=batch_norm_2_input_shape
         )
-        conv_2_input_shape = self.batch_norm_2.compute_output_shape(input_shape=batch_norm_2_input_shape)
         self.conv_2.build(input_shape=conv_2_input_shape)
 
     def get_config(self) -> Dict[str, Any]:
