@@ -67,6 +67,17 @@ max-locals = 15
 argument-rgx = "df|sr|idx|d|x|y|z|xs|ys|[A-Z_][A-Z0-9_]+|[a-z_][a-z0-9_]{2,30}$"
 variable-rgx = "df|sr|idx|d|x|y|z|xs|ys|[A-Z_][A-Z0-9_]+|[a-z_][a-z0-9_]{2,30}$"
 
+[tool.pylint.messages_control]
+disable = [
+  "missing-function-docstring",
+  "missing-module-docstring",
+  "duplicate-code",
+  "cyclic-import",
+  "fixme",
+  "use-implicit-booleaness-not-comparison",
+]
+extension-pkg-whitelist = "pydantic"
+
 [tool.pytest.ini_options]
 python_files = "*_test.py"
 
