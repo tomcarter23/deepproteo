@@ -1,4 +1,4 @@
-"""Module provding the ProtCNN model."""
+"""Module provding the ProtCNN."""
 from typing import Any, Dict
 
 import tensorflow as tf
@@ -8,25 +8,33 @@ from .residual_block import ResidualBlock
 
 
 class ProtCNN(keras.Model):
-    """Implementation of the ProtCNN model.
+    """Implementation of the ProtCNN.
 
     Args:
         conv_out_channels: Number of output channels in each convolution layer.
     """
 
-    def __init__(self, conv_out_channels: int, name: str = "ProtCNN"):
+    def __init__(self, conv_out_channels: int, num_classes: int, name: str = "ProtCNN"):
         """Initialize ProtCNN."""
         super().__init__(name=name)
 
         self.conv_1 = keras.layers.Conv1D(
-            filters=conv_out_channels, kernel_size=1, padding=0, use_bias=False
+            filters=conv_out_channels, kernel_size=1, use_bias=False, name=f"{self.name}_conv_1"
         )
-        self.residual_block_1 = ResidualBlock(out_channels=conv_out_channels, dilation=2)
-        self.residual_block_1 = ResidualBlock(out_channels=conv_out_channels, dilation=3)
+        self.residual_block_1 = ResidualBlock(
+            out_channels=conv_out_channels, dilation=2, name=f"{self.name}_residual_block_1"
+        )
+        self.residual_block_2 = ResidualBlock(
+            out_channels=conv_out_channels, dilation=3, name=f"{self.name}_residual_block_2"
+        )
 
-        self.max_pool = keras.layers.MaxPooling1D(pool_size=3, strides=2, padding=1)
-        self.flatten = keras.layers.Flatten()
-        self.linear = keras.layers.Dense(activation="softmax")
+        self.max_pool = keras.layers.MaxPooling1D(
+            pool_size=3, strides=2, name=f"{self.name}_max_pool"
+        )
+        self.flatten = keras.layers.Flatten(name=f"{self.name}_flatten")
+        self.linear = keras.layers.Dense(
+            num_classes, activation="softmax", name=f"{self.name}_linear"
+        )
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
         """Pass inputs through ProtCNN."""

@@ -25,12 +25,22 @@ class ResidualBlock(keras.layers.Layer):
 
         self.batch_norm_1 = keras.layers.BatchNormalization()
         self.conv_1 = keras.layers.Conv1D(
-            filters=self.out_channels, kernel_size=3, use_bias=False, dilation_rate=self.dilation
+            filters=self.out_channels,
+            kernel_size=3,
+            use_bias=False,
+            padding="same",
+            dilation_rate=self.dilation,
+            name=f"{self.name}_conv_1",
         )  # need to figure out dilation
 
         self.batch_norm_2 = keras.layers.BatchNormalization()
         self.conv_2 = keras.layers.Conv1D(
-            filters=self.out_channels, kernel_size=3, use_bias=False, dilation_rate=1
+            filters=self.out_channels,
+            kernel_size=3,
+            use_bias=False,
+            padding="same",
+            dilation_rate=1,
+            name=f"{self.name}_conv_2",
         )
 
     def call(self, inputs, *args, **kwargs):
