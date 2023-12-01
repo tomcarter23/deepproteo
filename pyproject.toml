@@ -1,17 +1,17 @@
 [build-system]
-requires = ["setuptools", "setuptools-scm"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 
 [project]
 name = "deepproteo"
 description = "DeepProteo"
+version = "0.0.1"
 readme = "README.md"
 requires-python = ">= 3.8"
-authors = [{ name = "Synthesized Ltd.", email = "sdk-team@synthesized.io" }]
-keywords = ["synthetic", "generative", "data"]
+authors = [{ name = "Tom Carter", email = "tomcarter017@gmail.com" }]
 classifiers = [
-  "Programming Language :: Python :: 3.7.4",
+  "Programming Language :: Python :: 3.8",
   "Programming Language :: Python :: 3 :: Only",
   "Topic :: Scientific/Engineering",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -26,8 +26,8 @@ dependencies = [
   "torch==1.9.0",
   "torchmetrics==0.6.0",
   "protobuf>=3.19.0",
+  "tensorflow-macos>=2; platform_machine=='arm64' and platform_system=='Darwin'",
 ]
-dynamic = ["version"]
 
 [project.optional-dependencies]
 dev = [
@@ -42,7 +42,7 @@ test = [
 ]
 
 [tool.setuptools.packages.find]
-where = ["src", "."]
+where = ["src"]
 exclude = ["tests*", "*_test.py"]
 
 [tool.black]
