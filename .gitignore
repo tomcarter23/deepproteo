@@ -1,0 +1,124 @@
+# MacOS
+.DS_Store
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+
+# C extensions
+*.so
+
+# Distribution / packaging
+build/
+dist/
+downloads/
+lib/
+lib64/
+sdist/
+var/
+wheels/
+*version.py
+*.egg-info/
+.installed.cfg
+*.egg
+eggs/
+.eggs/
+MANIFEST
+.Python
+develop-eggs/
+wheelhouse/
+
+parts/
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+tags
+test-reports/
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Environments
+.env
+.venv
+venv*
+env/
+env3.8/
+venv/
+ENV/
+env.bak/
+venv.bak/
+py37/
+py38/
+py39/
+py310/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# PyCharm
+.idea/
+*.iml
+
+# VS Code
+.vscode
+
+# Byte-compiled / optimized / DLL files
+*.py[cod]
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+
+# PyBuilder
+target/
+
+# Database
+*.db
+*.rdb
+
+# Spyder
+.spyproject/
+
+# Jupyter NB Checkpoints
+.ipynb_checkpoints/
+
+# vim
+*.swp
+*.swo
+
+# Pyenv
+.python-version
+
+# Secrets
+.secrets
+secrets/
+output/
+
+# Datasets
+random_split/

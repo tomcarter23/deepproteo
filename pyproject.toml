@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools", "setuptools-scm"]
+build-backend = "setuptools.build_meta"
+
+
+[project]
+name = "deepproteo"
+description = "DeepProteo"
+readme = "README.md"
+requires-python = ">= 3.8"
+authors = [{ name = "Synthesized Ltd.", email = "sdk-team@synthesized.io" }]
+keywords = ["synthetic", "generative", "data"]
+classifiers = [
+  "Programming Language :: Python :: 3.7.4",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "matplotlib",
+  "numpy",
+  "pandas",
+  "pytorch-lightning==1.5.3",
+  "seaborn",
+  "tensorboard",
+  "torch==1.9.0",
+  "torchmetrics==0.6.0",
+  "protobuf>=3.19.0",
+]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = [
+  "build",
+  "pre-commit",
+  "pylint",
+  "pylint-pydantic",
+]
+test = [
+  "hypothesis",
+  "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+exclude = ["tests*", "*_test.py"]
+
+[tool.black]
+line-length = 100
+
+[tool.isort]
+profile = "black"
+line_length = 100
+
+[tool.pylint.design]
+max-args = 9
+max-attributes = 8
+max-parents = 12
+min-public-methods = 2
+max-public-methods = 15
+max-branches = 12
+max-statements = 40
+max-returns = 5
+max-locals = 15
+
+[tool.pylint.basic]
+argument-rgx = "df|sr|idx|d|x|y|z|xs|ys|[A-Z_][A-Z0-9_]+|[a-z_][a-z0-9_]{2,30}$"
+variable-rgx = "df|sr|idx|d|x|y|z|xs|ys|[A-Z_][A-Z0-9_]+|[a-z_][a-z0-9_]{2,30}$"
+
+[tool.pytest.ini_options]
+python_files = "*_test.py"
