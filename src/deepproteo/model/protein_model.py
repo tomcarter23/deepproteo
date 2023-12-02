@@ -30,7 +30,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
 
         self.compile(
             optimizer=keras.optimizers.Adam(learning_rate=0.001),
-            loss={output_name: "categorical_crossentropy"},
+            loss={output_name: keras.losses.CategoricalCrossentropy()},
+            metrics={output_name: keras.metrics.CategoricalAccuracy()},
         )
 
         # NOTE: These class variable assignments have to come after
@@ -40,6 +41,7 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         self.input_data_shape = input_data_shape
         self.model = model
 
+    @tf.function
     def train_step(self, data):
         """Train step for the model keras model.
 
@@ -61,6 +63,22 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         metrics = self.compute_metrics(data, y, y_pred, sample_weight=None)
 
         return metrics
+
+    @tf.function
+    def test_step(self, data):
+        # Unpack the data
+        x, y = data[self.input_name], data[self.output_name]
+        # Compute predictions
+        y_pred = self(x, training=False)
+        # Updates the metrics tracking the loss
+        self.compute_loss(y=y, y_pred=y_pred)
+        # Update the metrics.
+        for metric in self.metrics:
+            if metric.name != "loss":
+                metric.update_state(y, y_pred[self.output_name])
+        # Return a dict mapping metric names to current value.
+        # Note that it will include the loss (tracked in self.metrics).
+        return {m.name: m.result() for m in self.metrics}
 
     @classmethod
     def from_config(cls, config, custom_objects=None):
