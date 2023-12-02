@@ -1,16 +1,20 @@
 import argparse
+import json
 import pathlib
 from typing import Any, Dict, Optional
 
+import tensorflow as tf
 import yaml
 
-from .schema import TrainConfig
+from deepproteo import schema
+
+from .data_loader import DataLoader
 
 
 def parse_args():
     """Parse command line arguments."""
 
-    default_config = TrainConfig()
+    default_config = schema.ProteinModelConfig()
 
     parser = argparse.ArgumentParser(
         prog="dptrain", description="Train a model to predict protein sequences."
@@ -20,6 +24,13 @@ def parse_args():
     )
     parser.add_argument(
         "--split", metavar="split", type=pathlib.Path, help="The split to use for training data."
+    )
+    parser.add_argument(
+        "-t",
+        "--tokenization",
+        metavar="tokenization",
+        type=pathlib.Path,
+        help="Path to tokenization config json file.",
     )
     parser.add_argument(
         "--valid-data",
@@ -63,7 +74,7 @@ def parse_args():
         metavar="epochs",
         dest="e",
         type=int,
-        help=f"The number of training epochs. (default: {default_config.epochs})",
+        help=f"The number of training epochs. (default: {default_config.train.epochs})",
     )
     parser.add_argument(
         "-bs",
@@ -71,7 +82,8 @@ def parse_args():
         metavar="batch_size",
         dest="bs",
         type=int,
-        help="The batch size used during training. (default: " f"{default_config.batch_size})",
+        help="The batch size used during training. (default: "
+        f"{default_config.train.batch_size})",
     )
     return parser.parse_args()
 
@@ -86,8 +98,52 @@ def train():
         generate_config_and_save(outfile)
         return
 
+    config = get_config(args)
 
-def get_config(args) -> TrainConfig:
+    if args.tokenization is None:
+        raise ValueError(
+            "No tokenization config provided. Please provide one via the -t/--tokenization flag."
+        )
+
+    with open(args.tokenization, "r", encoding="utf-8") as file:
+        tokenization_config = json.load(file)
+
+    data_loader_train = DataLoader(
+        word2id=tokenization_config["word2id"],
+        fam2label=tokenization_config["fam2label"],
+        **config.train_data_loader.get_kwargs(),
+    )
+
+    data_loader_valid = DataLoader(
+        word2id=tokenization_config["word2id"],
+        fam2label=tokenization_config["fam2label"],
+        **config.valid_data_loader.get_kwargs(),
+    )
+
+    tf_dataset = (
+        data_loader_train.get_tf_dataset()
+        .batch(config.train.batch_size)
+        .prefetch(tf.data.experimental.AUTOTUNE)
+    )
+    tf_dataset_valid = (
+        data_loader_valid.get_tf_dataset()
+        .batch(config.train.batch_size)
+        .prefetch(tf.data.experimental.AUTOTUNE)
+    )
+
+    prot_model = config.get_model(tf_dataset.element_spec[config.input_name].shape[1:])
+
+    # Train model
+    prot_model.fit(
+        tf_dataset,
+        validation_data=tf_dataset_valid,
+        epochs=config.train.epochs,
+        steps_per_epoch=config.train.steps_per_epoch,
+        validation_steps=config.train.validation_steps,
+    )
+
+
+def get_config(args) -> schema.ProteinModelConfig:
     """Get the config and append with any additional, separate command line arguments.
 
     Returns:
@@ -98,21 +154,18 @@ def get_config(args) -> TrainConfig:
     config = load_and_validate_config(d)
 
     if args.e is not None:
-        config.epochs = args.e
+        config.train.epochs = args.e
     if args.bs is not None:
-        config.batch_size = args.bs
+        config.train.batch_size = args.bs
 
     return config
 
 
 def generate_default_config() -> Dict[str, Any]:
-    """Generates the default config for the supplied DataFrame to be used in training and synthesis.
+    """Generates the default config for the supplied
+    DataFrame to be used in training and synthesis."""
 
-    Args:
-        df (Union[pd.DataFrame, ps.DataFrame]): Training data
-    """
-
-    return TrainConfig().dict()
+    return schema.ProteinModelConfig().dict()
 
 
 def generate_config_and_save(out_file: pathlib.Path) -> None:
@@ -132,5 +185,5 @@ def load_and_validate_config(config: Optional[Dict] = None):
         config (dict): python dictionary object containing configuration.
     """
     if config is None:
-        return TrainConfig()
-    return TrainConfig(**config)
+        return schema.ProteinModelConfig()
+    return schema.ProteinModelConfig(**config)
