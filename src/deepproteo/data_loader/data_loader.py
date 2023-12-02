@@ -84,7 +84,7 @@ class DataLoader:
         # One-hot encode
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
 
-        # Permute channel (one-hot) dim first
+        # Permute channel (one-hot) dim first, don't use this for TF unless you switch to NHWC in the model
         # one_hot_seq = tf.transpose(one_hot_seq, perm=[1, 0])
 
         return one_hot_seq
