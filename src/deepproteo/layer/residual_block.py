@@ -31,6 +31,7 @@ class ResidualBlock(keras.layers.Layer):
             padding="same",
             dilation_rate=self.dilation,
             name=f"{self.name}_conv_1",
+            data_format="channels_last",
         )  # need to figure out dilation
 
         self.batch_norm_2 = keras.layers.BatchNormalization()
@@ -41,6 +42,7 @@ class ResidualBlock(keras.layers.Layer):
             padding="same",
             dilation_rate=1,
             name=f"{self.name}_conv_2",
+            data_format="channels_last",
         )
 
     def call(self, inputs, *args, **kwargs):
@@ -72,9 +74,17 @@ class ResidualBlock(keras.layers.Layer):
         )
         self.conv_2.build(input_shape=conv_2_input_shape)
 
+    @classmethod
+    def from_config(cls, config):
+        """Build residual layer from config."""
+        return cls(
+            dilation=config["dilation"], name=config["name"], out_channels=config["out_channels"]
+        )
+
     def get_config(self) -> Dict[str, Any]:
         """Return config of residual layer."""
         config = super().get_config()
         config.update(dilation=self.dilation)
+        config.update(out_channels=self.out_channels)
 
         return config
