@@ -45,8 +45,8 @@ def test_data_loader_preprocess_label_on_one_label():
         word2id=word2id, fam2label=fam2label, max_len=10, data_path="my_data", split="my_split"
     )
 
-    label = data_loader.preprocess_label([1])
+    label = data_loader.preprocess_label("PF08512.12")
 
-    assert label.shape == (1, 3)
+    assert label.shape == (3)
 
-    assert (label.numpy() == np.array([0.0, 1.0, 0.0])).all()
+    assert (label.numpy() == np.array([0.0, 0.0, 1.0])).all()
