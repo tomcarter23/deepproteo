@@ -37,7 +37,6 @@ def test_data_loader_preprocess_seq_on_one_sequence():
 
 
 def test_data_loader_preprocess_label_on_one_label():
-
     word2id = {"<pad>": 0, "<unk>": 1, "A": 2, "B": 3, "C": 4}
     fam2label = {"<unk>": 0, "PF03965.16": 1, "PF08512.12": 2}
 

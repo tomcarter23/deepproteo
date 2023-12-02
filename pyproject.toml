@@ -42,7 +42,9 @@ test = [
 ]
 
 [project.scripts]
-dptrain = "deepproteo.cmd_line:train"
+dptokenize = "deepproteo.cmd_line_tokenize:tokenize"
+dptrain = "deepproteo.cmd_line_train:train"
+
 
 [tool.setuptools.packages.find]
 where = ["src"]
