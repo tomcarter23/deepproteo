@@ -1,6 +1,6 @@
 """Module dedicated to the DataLoader class."""
 import os
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 import pandas as pd
@@ -30,7 +30,7 @@ class DataLoader:
 
         data = []
         for file_name in os.listdir(os.path.join(data_path, partition)):
-            with open(os.path.join(data_path, partition, file_name)) as file:
+            with open(os.path.join(data_path, partition, file_name), "r", encoding="utf-8") as file:
                 data.append(
                     pd.read_csv(file, index_col=None, usecols=["sequence", "family_accession"])
                 )
@@ -46,10 +46,10 @@ class DataLoader:
 
         for index in range(len(data)):
             # Get sequence and label
-            seq = self.preprocess_seq(data.iloc[index])
+            seq = self.preprocess_seq(data.iloc[index].values)
 
             label = self.preprocess_label(
-                self.fam2label.get(label.iloc[index], self.fam2label["<unk>"])
+                self.fam2label.get(label.iloc[index].values.tolist()[0], self.fam2label["<unk>"])
             )
 
             yield {"sequence": seq, "target": label}
@@ -66,7 +66,7 @@ class DataLoader:
             },
         )
 
-    def preprocess_seq(self, text: List[str]) -> tf.Tensor[int]:
+    def preprocess_seq(self, text: np.ndarray) -> tf.Tensor[int]:
         """Preprocess text."""
         seq = []
 
@@ -79,19 +79,20 @@ class DataLoader:
             seq += [self.word2id["<pad>"] for _ in range(self.max_len - len(seq))]
 
         # Convert list into tensor
-        seq = tf.convert_to_tensor(np.array(seq))
+        seq = tf.convert_to_tensor(seq)
 
         # One-hot encode
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
 
-        # Permute channel (one-hot) dim first, don't use this for TF unless you switch to NHWC in the model
+        # Permute channel (one-hot) dim first,
+        # don't use this for TF unless you switch to NHWC in the model
         # one_hot_seq = tf.transpose(one_hot_seq, perm=[1, 0])
 
         return one_hot_seq
 
-    def preprocess_label(self, label: List[int]) -> tf.Tensor[int]:
+    def preprocess_label(self, label: np.ndarray) -> tf.Tensor[int]:
         """Preprocess label."""
-        label = tf.convert_to_tensor(np.array(label))
+        label = tf.convert_to_tensor(label)
 
         one_hot_label = tf.one_hot(label, depth=len(self.fam2label))
 
