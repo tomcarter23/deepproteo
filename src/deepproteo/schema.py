@@ -1,5 +1,4 @@
 # pylint: disable=too-few-public-methods
-import pathlib
 from typing import Any, Dict, Tuple
 
 import pydantic
@@ -50,7 +49,7 @@ class DataLoaderConfig(pydantic.BaseModel):
     """
 
     max_len: int = pydantic.Field(ge=1, default=120, description="Maximum length of the sequences.")
-    data_path: pathlib.Path = pydantic.Field(description="Path to the data to load.")
+    data_path: str = pydantic.Field(description="Path to the data to load.")
     split: str = pydantic.Field(description="The split to load.")
 
     class Config:  # pylint: disable=missing-class-docstring
@@ -71,23 +70,21 @@ class ProtCNNConfig(pydantic.BaseModel):
 
     Attributes:
         conv_out_channels: Number of output channels of the convolutional layers.
-        num_classes: Number of classes to output.
     """
 
     conv_out_channels: int = pydantic.Field(
         ge=1, default=128, description="Number of output channels of the convolutional layers."
     )
-    num_classes: int = pydantic.Field(ge=1, default=128, description="Number of classes to output.")
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""
 
         validate_assignment = True
 
-    def get_model(self) -> ProtCNN:
+    def get_model(self, num_classes: int) -> ProtCNN:
         return ProtCNN(
             conv_out_channels=self.conv_out_channels,
-            num_classes=self.num_classes,
+            num_classes=num_classes,
         )
 
 
@@ -107,12 +104,12 @@ class ProteinModelConfig(pydantic.BaseModel):
     output_name: str = pydantic.Field(default="target", description="Name of the output layer.")
     train_data_loader: DataLoaderConfig = pydantic.Field(
         default_factory=lambda: DataLoaderConfig(
-            data_path=pathlib.Path(f"{PROJECT_ROOT}/../random_split"), split="train"
+            data_path=f"{PROJECT_ROOT}/../random_split", split="train"
         )
     )
     valid_data_loader: DataLoaderConfig = pydantic.Field(
         default_factory=lambda: DataLoaderConfig(
-            data_path=pathlib.Path(f"{PROJECT_ROOT}/../random_split"), split="dev"
+            data_path=f"{PROJECT_ROOT}/../random_split", split="dev"
         )
     )
     train: TrainConfig = pydantic.Field(default_factory=TrainConfig)
@@ -122,9 +119,9 @@ class ProteinModelConfig(pydantic.BaseModel):
 
         validate_assignment = True
 
-    def get_model(self, input_data_shape: Tuple[int, ...]) -> ProteinModel:
+    def get_model(self, input_data_shape: Tuple[int, ...], num_classes: int) -> ProteinModel:
         return ProteinModel(
-            model=self.model.get_model(),
+            model=self.model.get_model(num_classes=num_classes),
             input_name=self.input_name,
             input_data_shape=input_data_shape,
             output_name=self.output_name,
