@@ -41,6 +41,9 @@ test = [
   "pytest",
 ]
 
+[project.scripts]
+dptrain = "deepproteo.cmd_line:train"
+
 [tool.setuptools.packages.find]
 where = ["src"]
 exclude = ["tests*", "*_test.py"]
