@@ -21,8 +21,8 @@ class DataLoader:
         self.word2id = word2id
         self.fam2label = fam2label
         self.max_len = max_len
-
-        self.data, self.label = self.reader(partition=split, data_path=data_path)
+        self.data_path = data_path
+        self.split = split
 
     @staticmethod
     def reader(partition: str, data_path: os.path) -> Tuple[pd.DataFrame, pd.DataFrame]:
@@ -39,15 +39,17 @@ class DataLoader:
 
         return all_data["sequence"], all_data["family_accession"]
 
-    def _generate_dataset(self) -> tf.data.Dataset:
+    def _generate_data(self) -> tf.data.Dataset:
         """Generator that yields data."""
 
-        for index in range(len(self.data)):
+        data, label = self.reader(partition=self.split, data_path=self.data_path)
+
+        for index in range(len(data)):
             # Get sequence and label
-            seq = self.preprocess_seq(self.data.iloc[index])
+            seq = self.preprocess_seq(data.iloc[index])
 
             label = self.preprocess_label(
-                self.fam2label.get(self.label.iloc[index], self.fam2label["<unk>"])
+                self.fam2label.get(label.iloc[index], self.fam2label["<unk>"])
             )
 
             yield {"sequence": seq, "target": label}
@@ -56,9 +58,12 @@ class DataLoader:
         """Return a tf.data.Dataset object."""
 
         return tf.data.Dataset.from_generator(
-            self._generate_dataset,
+            self._generate_data,
             output_types={"sequence": tf.int32, "target": tf.int32},
-            output_shapes={"sequence": tf.TensorShape([self.max_len, len(self.word2id)]), "target": tf.TensorShape([len(self.fam2label)])},
+            output_shapes={
+                "sequence": tf.TensorShape([self.max_len, len(self.word2id)]),
+                "target": tf.TensorShape([len(self.fam2label)]),
+            },
         )
 
     def preprocess_seq(self, text):
@@ -80,7 +85,7 @@ class DataLoader:
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
 
         # Permute channel (one-hot) dim first
-        #one_hot_seq = tf.transpose(one_hot_seq, perm=[1, 0])
+        # one_hot_seq = tf.transpose(one_hot_seq, perm=[1, 0])
 
         return one_hot_seq
 

@@ -19,7 +19,11 @@ class ProtCNN(keras.layers.Layer):
         super().__init__(name=name)
 
         self.conv_1 = keras.layers.Conv1D(
-            filters=conv_out_channels, kernel_size=1, use_bias=False, name=f"{self.name}_conv_1", data_format="channels_last"
+            filters=conv_out_channels,
+            kernel_size=1,
+            use_bias=False,
+            name=f"{self.name}_conv_1",
+            data_format="channels_last",
         )
         self.residual_block_1 = ResidualBlock(
             out_channels=conv_out_channels, dilation=2, name=f"{self.name}_residual_block_1"
@@ -65,6 +69,10 @@ class ProtCNN(keras.layers.Layer):
         self.flatten.build(input_shape=flatten_input_shape)
         linear_input_shape = self.flatten.compute_output_shape(input_shape=flatten_input_shape)
         self.linear.build(input_shape=linear_input_shape)
+
+    def from_config(cls, config):
+        """Create a ProtCNN from its config."""
+        return cls(conv_out_channels=config["conv_out_channels"])
 
     def get_config(self) -> Dict[str, Any]:
         """Return config of ProtCNN."""
