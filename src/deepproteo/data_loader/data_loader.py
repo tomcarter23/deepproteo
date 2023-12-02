@@ -1,6 +1,6 @@
 """Module dedicated to the DataLoader class."""
 import os
-from typing import Dict, Tuple
+from typing import Dict, Generator, Tuple
 
 import numpy as np
 import pandas as pd
@@ -8,7 +8,16 @@ import tensorflow as tf
 
 
 class DataLoader:
-    """DataLoader for the protein dataset."""
+    """DataLoader for the protein dataset.
+
+
+    Args:
+        word2id: Dictionary mapping words to IDs.
+        fam2label: Dictionary mapping families to labels.
+        max_len: Maximal length of the sequences.
+        data_path: Path to the data.
+        split: Split to load.
+    """
 
     def __init__(
         self,
@@ -26,7 +35,12 @@ class DataLoader:
 
     @staticmethod
     def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Read data from files."""
+        """Read data from files.
+
+        Args:
+            partition: Partition to load.
+            data_path: Path to the data.
+        """
 
         data = []
         for file_name in os.listdir(os.path.join(data_path, partition)):
@@ -39,8 +53,12 @@ class DataLoader:
 
         return all_data["sequence"], all_data["family_accession"]
 
-    def _generate_data(self) -> tf.data.Dataset:
-        """Generator that yields data."""
+    def _generate_data(self) -> Generator[Dict[str, tf.Tensor], None, None]:
+        """Generator that yields data.
+
+        Yields:
+            tf.data.Dataset elemements.
+        """
 
         data, labels = self.reader(partition=self.split, data_path=self.data_path)
 
@@ -53,7 +71,11 @@ class DataLoader:
             yield {"sequence": seq, "target": label}
 
     def get_tf_dataset(self) -> tf.data.Dataset:
-        """Return a tf.data.Dataset object."""
+        """Return a tf.data.Dataset object.
+
+        Returns:
+            tf.data.Dataset: Dataset object.
+        """
 
         return tf.data.Dataset.from_generator(
             self._generate_data,
@@ -65,7 +87,15 @@ class DataLoader:
         )
 
     def preprocess_seq(self, text) -> tf.Tensor:
-        """Preprocess text."""
+        """Preprocess text.
+
+        Args:
+            text: Text to preprocess.
+
+        Returns:
+            tf.Tensor: Preprocessed text.
+        """
+
         seq = []
 
         # Encode into IDs
@@ -89,7 +119,14 @@ class DataLoader:
         return one_hot_seq
 
     def preprocess_label(self, label) -> tf.Tensor:
-        """Preprocess label."""
+        """Preprocess label.
+
+        Args:
+            label: Label to preprocess.
+
+        Returns:
+            tf.Tensor: Preprocessed label.
+        """
 
         label_int = self.fam2label.get(label, self.fam2label["<unk>"])
 
