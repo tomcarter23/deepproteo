@@ -45,7 +45,6 @@ class ProtCNN(keras.layers.Layer):
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
         """Pass inputs through ProtCNN."""
-        # print(inputs)
         x = self.conv_1(inputs)
         x = self.residual_block_1(x)
         x = self.residual_block_2(x)
