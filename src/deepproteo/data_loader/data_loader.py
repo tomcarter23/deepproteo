@@ -46,11 +46,9 @@ class DataLoader:
 
         for index in range(len(data)):
             # Get sequence and label
-            seq = self.preprocess_seq(data.iloc[index].values)
+            seq = self.preprocess_seq(data.iloc[index])
 
-            label = self.preprocess_label(
-                self.fam2label.get(labels.iloc[index].values.tolist()[0], self.fam2label["<unk>"])
-            )
+            label = self.preprocess_label(labels.iloc[index])
 
             yield {"sequence": seq, "target": label}
 
@@ -66,7 +64,7 @@ class DataLoader:
             },
         )
 
-    def preprocess_seq(self, text: np.ndarray) -> tf.Tensor:
+    def preprocess_seq(self, text) -> tf.Tensor:
         """Preprocess text."""
         seq = []
 
@@ -79,7 +77,7 @@ class DataLoader:
             seq += [self.word2id["<pad>"] for _ in range(self.max_len - len(seq))]
 
         # Convert list into tensor
-        seq = tf.convert_to_tensor(seq, dtype=tf.int32)
+        seq = tf.convert_to_tensor(np.array(seq), dtype=tf.int32)
 
         # One-hot encode
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
@@ -90,10 +88,13 @@ class DataLoader:
 
         return one_hot_seq
 
-    def preprocess_label(self, label: int) -> tf.Tensor:
+    def preprocess_label(self, label) -> tf.Tensor:
         """Preprocess label."""
-        label = tf.convert_to_tensor(np.array(label), dtype=tf.int32)
 
-        one_hot_label = tf.one_hot(label, depth=len(self.fam2label))
+        label_int = self.fam2label.get(label, self.fam2label["<unk>"])
+
+        label_tf = tf.convert_to_tensor(np.array(label_int), dtype=tf.int32)
+
+        one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
 
         return one_hot_label
