@@ -1,12 +1,11 @@
-from typing import Type, Tuple, Union
+from typing import Tuple, Type, Union
 
 import tensorflow as tf
 from tensorflow import keras
 
 
 class ProteinModel(keras.Model):  # pylint: disable=abstract-method
-    """Protein model class.
-    """
+    """Protein model class."""
 
     def __init__(
         self,
@@ -28,11 +27,13 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         )
 
         self.compile(
-            optimizer=keras.optimizers.Adam(learning_rate=0.001), loss={output_name: "categorical_crossentropy"}
+            optimizer=keras.optimizers.Adam(learning_rate=0.001),
+            loss={output_name: "categorical_crossentropy"},
         )
 
         self.input_name = input_name
         self.output_name = output_name
+        self.model = model
 
     def train_step(self, data):
         """Train step for the model keras model.
@@ -56,3 +57,9 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         metrics = self.compute_metrics(data, y, y_pred, sample_weight=None)
 
         return metrics
+
+    # AFAIK: The most convenient method to print model.summary()
+    # similar to the sequential or functional API like.
+    def build_graph(self, shape):
+        x = keras.Input(shape=shape)
+        return keras.Model(inputs=[x], outputs=self.call(x))

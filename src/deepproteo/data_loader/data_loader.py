@@ -1,16 +1,23 @@
 """Module dedicated to the DataLoader class."""
+import os
 from typing import Dict, Tuple
 
 import numpy as np
-import tensorflow as tf
-import os
 import pandas as pd
+import tensorflow as tf
 
 
 class DataLoader:
     """DataLoader for the protein dataset."""
 
-    def __init__(self, word2id: Dict[str, int], fam2label: Dict[str, int], max_len: int, data_path: os.path, split: str):
+    def __init__(
+        self,
+        word2id: Dict[str, int],
+        fam2label: Dict[str, int],
+        max_len: int,
+        data_path: os.path,
+        split: str,
+    ):
         self.word2id = word2id
         self.fam2label = fam2label
         self.max_len = max_len
@@ -24,34 +31,47 @@ class DataLoader:
         data = []
         for file_name in os.listdir(os.path.join(data_path, partition)):
             with open(os.path.join(data_path, partition, file_name)) as file:
-                data.append(pd.read_csv(file, index_col=None, usecols=["sequence", "family_accession"]))
+                data.append(
+                    pd.read_csv(file, index_col=None, usecols=["sequence", "family_accession"])
+                )
 
         all_data = pd.concat(data)
 
         return all_data["sequence"], all_data["family_accession"]
 
-    def generate_dataset(self) -> tf.data.Dataset:
+    def _generate_dataset(self) -> tf.data.Dataset:
         """Generator that yields data."""
 
         for index in range(len(self.data)):
             # Get sequence and label
             seq = self.preprocess_seq(self.data.iloc[index])
 
-            label = self.preprocess_label(self.fam2label.get(self.label.iloc[index], self.fam2label['<unk>']))
+            label = self.preprocess_label(
+                self.fam2label.get(self.label.iloc[index], self.fam2label["<unk>"])
+            )
 
-            yield {'sequence': seq, 'target': label}
+            yield {"sequence": seq, "target": label}
+
+    def get_tf_dataset(self) -> tf.data.Dataset:
+        """Return a tf.data.Dataset object."""
+
+        return tf.data.Dataset.from_generator(
+            self._generate_dataset,
+            output_types={"sequence": tf.int32, "target": tf.int32},
+            output_shapes={"sequence": tf.TensorShape([self.max_len, len(self.word2id)]), "target": tf.TensorShape([len(self.fam2label)])},
+        )
 
     def preprocess_seq(self, text):
         """Preprocess text."""
         seq = []
 
         # Encode into IDs
-        for word in text[:self.max_len]:
-            seq.append(self.word2id.get(word, self.word2id['<unk>']))
+        for word in text[: self.max_len]:
+            seq.append(self.word2id.get(word, self.word2id["<unk>"]))
 
         # Pad to maximal length
         if len(seq) < self.max_len:
-            seq += [self.word2id['<pad>'] for _ in range(self.max_len - len(seq))]
+            seq += [self.word2id["<pad>"] for _ in range(self.max_len - len(seq))]
 
         # Convert list into tensor
         seq = tf.convert_to_tensor(np.array(seq))
@@ -60,7 +80,7 @@ class DataLoader:
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
 
         # Permute channel (one-hot) dim first
-        one_hot_seq = tf.transpose(one_hot_seq, [0, 1])
+        #one_hot_seq = tf.transpose(one_hot_seq, perm=[1, 0])
 
         return one_hot_seq
 

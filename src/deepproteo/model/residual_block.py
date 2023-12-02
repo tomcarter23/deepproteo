@@ -31,6 +31,7 @@ class ResidualBlock(keras.layers.Layer):
             padding="same",
             dilation_rate=self.dilation,
             name=f"{self.name}_conv_1",
+            data_format="channels_last"
         )  # need to figure out dilation
 
         self.batch_norm_2 = keras.layers.BatchNormalization()
@@ -41,6 +42,7 @@ class ResidualBlock(keras.layers.Layer):
             padding="same",
             dilation_rate=1,
             name=f"{self.name}_conv_2",
+            data_format="channels_last"
         )
 
     def call(self, inputs, *args, **kwargs):

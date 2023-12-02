@@ -19,7 +19,7 @@ class ProtCNN(keras.layers.Layer):
         super().__init__(name=name)
 
         self.conv_1 = keras.layers.Conv1D(
-            filters=conv_out_channels, kernel_size=1, use_bias=False, name=f"{self.name}_conv_1"
+            filters=conv_out_channels, kernel_size=1, use_bias=False, name=f"{self.name}_conv_1", data_format="channels_last"
         )
         self.residual_block_1 = ResidualBlock(
             out_channels=conv_out_channels, dilation=2, name=f"{self.name}_residual_block_1"
@@ -38,7 +38,7 @@ class ProtCNN(keras.layers.Layer):
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
         """Pass inputs through ProtCNN."""
-        #print(inputs)
+        # print(inputs)
         x = self.conv_1(inputs)
         x = self.residual_block_1(x)
         x = self.residual_block_2(x)
@@ -72,3 +72,9 @@ class ProtCNN(keras.layers.Layer):
         config.update(conv_out_channels=self.conv_out_channels)
 
         return config
+
+    # AFAIK: The most convenient method to print model.summary()
+    # similar to the sequential or functional API like.
+    def build_graph(self, shape):
+        x = keras.Input(shape=shape)
+        return keras.Model(inputs=[x], outputs=self.call(x))
