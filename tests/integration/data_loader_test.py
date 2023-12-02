@@ -1,7 +1,12 @@
 import tensorflow as tf
 
-from deepproteo.model import ProtCNN, ProteinModel
+from deepproteo.model import ProteinModel
+from deepproteo.layer import ProtCNN
 from deepproteo.data_loader import DataLoader
+from deepproteo.utils import get_project_root
+
+
+TEST_DATA_PATH = get_project_root() / "../tests/test_data"
 
 
 def test_data_loader_yields_one_element_of_train_data():
@@ -14,12 +19,12 @@ def test_data_loader_yields_one_element_of_train_data():
         word2id=word2id,
         fam2label=fam2label,
         max_len=10,
-        data_path="../test_data",
+        data_path=TEST_DATA_PATH,
         split="partition1",
     )
 
     tf_dataset = (
-        data_loader.get_tf_dataset().shuffle(10000).batch(1).prefetch(tf.data.experimental.AUTOTUNE)
+        data_loader.get_tf_dataset().shuffle(100).batch(1).prefetch(tf.data.experimental.AUTOTUNE)
     )
 
     first_element = next(iter(tf_dataset))
@@ -38,12 +43,12 @@ def test_data_loader_yields_one_element_of_train_data_and_trains_protein_model()
         word2id=word2id,
         fam2label=fam2label,
         max_len=10,
-        data_path="../test_data",
+        data_path=TEST_DATA_PATH,
         split="partition1",
     )
 
     tf_dataset = (
-        data_loader.get_tf_dataset().shuffle(10000).batch(1).prefetch(tf.data.experimental.AUTOTUNE)
+        data_loader.get_tf_dataset().shuffle(100).batch(1).prefetch(tf.data.experimental.AUTOTUNE)
     )
 
     model = ProtCNN(
@@ -54,7 +59,7 @@ def test_data_loader_yields_one_element_of_train_data_and_trains_protein_model()
     prot_model = ProteinModel(
         model=model,
         input_name="sequence",
-        input_shape=(10, 5),
+        input_data_shape=(10, 5),
         output_name="target",
     )
 
@@ -77,7 +82,7 @@ def test_data_loader__generate_data_yields_correct_data():
         word2id=word2id,
         fam2label=fam2label,
         max_len=10,
-        data_path="../test_data",
+        data_path=TEST_DATA_PATH,
         split="partition1",
     )
 
