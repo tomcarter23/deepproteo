@@ -32,6 +32,10 @@ class TrainConfig(pydantic.BaseModel):
     validation_steps: int = pydantic.Field(
         ge=1, default=50, description="Number of validation steps."
     )
+    tensorboard_log_dir: str = pydantic.Field(
+        default=f"{PROJECT_ROOT}/../tensorboard_logs",
+        description="Directory to save tensorboard logs.",
+    )
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""
