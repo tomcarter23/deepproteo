@@ -1,6 +1,6 @@
 """Module dedicated to the DataLoader class."""
 import os
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -15,7 +15,7 @@ class DataLoader:
         word2id: Dict[str, int],
         fam2label: Dict[str, int],
         max_len: int,
-        data_path: os.path,
+        data_path: os.PathLike,
         split: str,
     ):
         self.word2id = word2id
@@ -25,7 +25,7 @@ class DataLoader:
         self.split = split
 
     @staticmethod
-    def reader(partition: str, data_path: os.path) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.DataFrame, pd.DataFrame]:
         """Read data from files."""
 
         data = []
@@ -66,7 +66,7 @@ class DataLoader:
             },
         )
 
-    def preprocess_seq(self, text):
+    def preprocess_seq(self, text: List[str]) -> tf.Tensor[int]:
         """Preprocess text."""
         seq = []
 
@@ -89,7 +89,7 @@ class DataLoader:
 
         return one_hot_seq
 
-    def preprocess_label(self, label):
+    def preprocess_label(self, label: List[int]) -> tf.Tensor[int]:
         """Preprocess label."""
         label = tf.convert_to_tensor(np.array(label))
 
