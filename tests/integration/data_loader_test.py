@@ -30,7 +30,7 @@ def test_data_loader_yields_one_element_of_train_data():
     first_element = next(iter(tf_dataset))
 
     assert first_element["sequence"].shape == (1, 10, 5)
-    assert first_element["target"].shape == (1, 3)
+    assert first_element["target"].shape == (1,)
 
 
 def test_data_loader_yields_one_element_of_train_data_and_trains_protein_model():
@@ -91,8 +91,8 @@ def test_data_loader__generate_data_yields_correct_data():
     first_element = next(iter(data))
 
     assert first_element["sequence"].shape == (10, 5)
-    assert first_element["target"].shape == (3,)
-    assert first_element["target"].numpy().tolist() == [1.0, 0.0, 0.0]
+    assert first_element["target"].shape == ()
+    assert first_element["target"].numpy().tolist() == 0
     assert first_element["sequence"].numpy().tolist() == [
         [0.0, 0.0, 1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0, 0.0, 0.0],

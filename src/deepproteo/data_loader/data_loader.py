@@ -82,7 +82,7 @@ class DataLoader:
             output_types={"sequence": tf.int32, "target": tf.int32},
             output_shapes={
                 "sequence": tf.TensorShape([self.max_len, len(self.word2id)]),
-                "target": tf.TensorShape([len(self.fam2label)]),
+                "target": tf.TensorShape(()),
             },
         )
 
@@ -132,6 +132,6 @@ class DataLoader:
 
         label_tf = tf.convert_to_tensor(np.array(label_int), dtype=tf.int32)
 
-        one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
+        # one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
 
-        return one_hot_label
+        return label_tf

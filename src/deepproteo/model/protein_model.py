@@ -30,8 +30,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
 
         self.compile(
             optimizer=keras.optimizers.Adam(learning_rate=0.001),
-            loss={output_name: keras.losses.CategoricalCrossentropy()},
-            metrics={output_name: keras.metrics.CategoricalAccuracy()},
+            loss={output_name: keras.losses.SparseCategoricalCrossentropy()},
+            metrics={output_name: keras.metrics.SparseCategoricalAccuracy()},
         )
 
         # NOTE: These class variable assignments have to come after

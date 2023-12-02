@@ -46,6 +46,6 @@ def test_data_loader_preprocess_label_on_one_label():
 
     label = data_loader.preprocess_label("PF08512.12")
 
-    assert label.shape == (3)
+    assert label.shape == ()
 
-    assert (label.numpy() == np.array([0.0, 0.0, 1.0])).all()
+    assert label.numpy() == np.array([2])
