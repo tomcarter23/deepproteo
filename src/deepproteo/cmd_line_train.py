@@ -20,37 +20,16 @@ def parse_args():
         prog="dptrain", description="Train a model to predict protein sequences."
     )
     parser.add_argument(
-        "data", metavar="data", type=pathlib.Path, help="The path to the training data."
-    )
-    parser.add_argument(
-        "--split", metavar="split", type=pathlib.Path, help="The split to use for training data."
-    )
-    parser.add_argument(
-        "-t",
-        "--tokenization",
-        metavar="tokenization",
+        metavar="tokenization.json",
         type=pathlib.Path,
-        help="Path to tokenization config json file.",
+        help="path to tokenization config file.",
+        dest="tokenization",
     )
     parser.add_argument(
-        "--valid-data",
-        metavar="valid-data",
+        metavar="config.yaml",
+        dest="config",
         type=pathlib.Path,
-        help="The path to the validation data.",
-    )
-    parser.add_argument(
-        "--valid-split",
-        metavar="split",
-        type=pathlib.Path,
-        help="The split to use for validation data.",
-    )
-    parser.add_argument(
-        "-o",
-        "--out-model",
-        metavar="out_file",
-        dest="out_file",
-        type=pathlib.Path,
-        help="The destination path for the trained model.",
+        help="path to model config file.",
     )
     parser.add_argument(
         "-g",
@@ -61,12 +40,12 @@ def parse_args():
         help="Generate a config file with default values.",
     )
     parser.add_argument(
-        "-c",
-        "--config",
-        metavar="config.yaml",
-        dest="config",
+        "-o",
+        "--out-model",
+        metavar="out_file",
+        dest="out_file",
         type=pathlib.Path,
-        help="Path to an optional yaml config file.",
+        help="The destination path for the trained model.",
     )
     parser.add_argument(
         "-e",
@@ -100,11 +79,6 @@ def train():
 
     config = get_config(args)
 
-    if args.tokenization is None:
-        raise ValueError(
-            "No tokenization config provided. Please provide one via the -t/--tokenization flag."
-        )
-
     with open(args.tokenization, "r", encoding="utf-8") as file:
         tokenization_config = json.load(file)
 
@@ -131,7 +105,10 @@ def train():
         .prefetch(tf.data.experimental.AUTOTUNE)
     )
 
-    prot_model = config.get_model(tf_dataset.element_spec[config.input_name].shape[1:])
+    prot_model = config.get_model(
+        input_data_shape=tf_dataset.element_spec[config.input_name].shape[1:],
+        num_classes=len(tokenization_config["fam2label"]),
+    )
 
     # Train model
     prot_model.fit(
