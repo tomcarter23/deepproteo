@@ -45,3 +45,16 @@ def test_residual_block_build():
     assert res_block.conv_2.built
     assert res_block.batch_norm_1.built
     assert res_block.batch_norm_2.built
+
+
+def test_residual_block_get_config_from_config_returns_same_object():
+    """Test that ResidualBlock get_config_from_config method returns same object."""
+    # Arrange
+    res_block = ResidualBlock(out_channels=64)
+    config = res_block.get_config()
+
+    # Act
+    res_block_2 = ResidualBlock.from_config(config=config)
+
+    # Assert
+    assert res_block_2.get_config() == config

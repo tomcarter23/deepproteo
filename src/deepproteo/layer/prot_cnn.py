@@ -18,6 +18,9 @@ class ProtCNN(keras.layers.Layer):
         """Initialize ProtCNN."""
         super().__init__(name=name)
 
+        self.conv_out_channels = conv_out_channels
+        self.num_classes = num_classes
+
         self.conv_1 = keras.layers.Conv1D(
             filters=conv_out_channels,
             kernel_size=1,
@@ -70,19 +73,19 @@ class ProtCNN(keras.layers.Layer):
         linear_input_shape = self.flatten.compute_output_shape(input_shape=flatten_input_shape)
         self.linear.build(input_shape=linear_input_shape)
 
+    @classmethod
     def from_config(cls, config):
         """Create a ProtCNN from its config."""
-        return cls(conv_out_channels=config["conv_out_channels"])
+        return cls(
+            conv_out_channels=config["conv_out_channels"],
+            num_classes=config["num_classes"],
+            name=config["name"],
+        )
 
     def get_config(self) -> Dict[str, Any]:
         """Return config of ProtCNN."""
         config = super().get_config()
+        config.update(__class__=self.__class__.__name__)
         config.update(conv_out_channels=self.conv_out_channels)
-
+        config.update(num_classes=self.num_classes)
         return config
-
-    # AFAIK: The most convenient method to print model.summary()
-    # similar to the sequential or functional API like.
-    def build_graph(self, shape):
-        x = keras.Input(shape=shape)
-        return keras.Model(inputs=[x], outputs=self.call(x))

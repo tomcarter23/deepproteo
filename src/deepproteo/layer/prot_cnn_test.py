@@ -55,3 +55,16 @@ def test_prot_cnn_build():
     assert pcnn.max_pool.built
     assert pcnn.flatten.built
     assert pcnn.linear.built
+
+
+def test_prot_cnn_get_config_from_config_returns_same_object():
+    """Test that ProtCNN get_config_from_config method returns same object."""
+    # Arrange
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2)
+    config = pcnn.get_config()
+
+    # Act
+    pcnn_2 = ProtCNN.from_config(config=config)
+
+    # Assert
+    assert pcnn_2.get_config() == config

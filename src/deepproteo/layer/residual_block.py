@@ -74,9 +74,17 @@ class ResidualBlock(keras.layers.Layer):
         )
         self.conv_2.build(input_shape=conv_2_input_shape)
 
+    @classmethod
+    def from_config(cls, config):
+        """Build residual layer from config."""
+        return cls(
+            dilation=config["dilation"], name=config["name"], out_channels=config["out_channels"]
+        )
+
     def get_config(self) -> Dict[str, Any]:
         """Return config of residual layer."""
         config = super().get_config()
         config.update(dilation=self.dilation)
+        config.update(out_channels=self.out_channels)
 
         return config
