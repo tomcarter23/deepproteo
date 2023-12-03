@@ -162,7 +162,7 @@ class ProtCNNConfig(pydantic.BaseModel):
         ge=2, le=10, default=3, description="Kernel size to use in the residual layers."
     )
     max_pool_size: int = pydantic.Field(
-        ge=2, le=5, default=2, description="Pool size to use in the max pooling layer."
+        ge=2, le=5, default=3, description="Pool size to use in the max pooling layer."
     )
 
     class Config:  # pylint: disable=missing-class-docstring
@@ -175,6 +175,7 @@ class ProtCNNConfig(pydantic.BaseModel):
             conv_out_channels=self.conv_out_channels,
             num_classes=num_classes,
             res_kernel_size=self.res_kernel_size,
+            max_pool_size=self.max_pool_size,
         )
 
 

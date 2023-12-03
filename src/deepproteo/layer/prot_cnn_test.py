@@ -8,7 +8,7 @@ def test_prot_cnn_is_instantiated_correctly():
     """Test that ProtCNN is instantiated correctly."""
     # Arrange # Act
 
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3, max_pool_size=3)
 
     # Assert
     assert pcnn.name == "ProtCNN"
@@ -29,12 +29,13 @@ def test_prot_cnn_is_instantiated_correctly():
     assert pcnn.max_pool.strides == (2,)
     assert pcnn.linear.units == 2
     assert pcnn.linear.activation.__name__ == "softmax"
+    assert pcnn.max_pool_size == 3
 
 
 def test_prot_cnn_call():
     """Test that ProtCNN call method works as expected."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3, max_pool_size=3)
 
     # Act # Assert
     assert pcnn(tf.ones((1, 100, 20))).shape == (1, 2)
@@ -43,7 +44,7 @@ def test_prot_cnn_call():
 def test_prot_cnn_build():
     """Test that ProtCNN build method works as expected."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3, max_pool_size=3)
 
     # Act
     pcnn.build((None, 100, 20))
@@ -60,7 +61,9 @@ def test_prot_cnn_build():
 def test_prot_cnn_get_config_from_config_returns_same_object():
     """Test that ProtCNN get_config_from_config method returns same object."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, name="pcnn", res_kernel_size=3)
+    pcnn = ProtCNN(
+        conv_out_channels=32, num_classes=2, name="pcnn", res_kernel_size=3, max_pool_size=3
+    )
     config = pcnn.get_config()
 
     # Act

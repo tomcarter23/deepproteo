@@ -15,7 +15,12 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
     """
 
     def __init__(
-        self, conv_out_channels: int, num_classes: int, res_kernel_size: int, name: str = "ProtCNN"
+        self,
+        conv_out_channels: int,
+        num_classes: int,
+        res_kernel_size: int,
+        max_pool_size: int,
+        name: str = "ProtCNN",
     ):
         """Initialize ProtCNN."""
         super().__init__(name=name)
@@ -23,6 +28,7 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         self.conv_out_channels = conv_out_channels
         self.num_classes = num_classes
         self.res_kernel_size = res_kernel_size
+        self.max_pool_size = max_pool_size
 
         self.conv_1 = keras.layers.Conv1D(
             filters=conv_out_channels,
@@ -45,7 +51,7 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         )
 
         self.max_pool = keras.layers.MaxPooling1D(
-            pool_size=3, strides=2, name=f"{self.name}_max_pool"
+            pool_size=max_pool_size, strides=2, name=f"{self.name}_max_pool"
         )
         self.flatten = keras.layers.Flatten(name=f"{self.name}_flatten")
 
@@ -91,6 +97,7 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
             conv_out_channels=config["conv_out_channels"],
             num_classes=config["num_classes"],
             res_kernel_size=config["res_kernel_size"],
+            max_pool_size=config["max_pool_size"],
             name=config["name"],
         )
 
@@ -101,4 +108,5 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         config.update(conv_out_channels=self.conv_out_channels)
         config.update(num_classes=self.num_classes)
         config.update(res_kernel_size=self.res_kernel_size)
+        config.update(max_pool_size=self.max_pool_size)
         return config

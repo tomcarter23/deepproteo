@@ -5,7 +5,7 @@ from .protein_model import ProteinModel
 def test_protein_model_instantiates_correctly_with_protcnn():
     """Test that ProteinModel is instantiated correctly."""
     # Arrange
-    model = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
+    model = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3, max_pool_size=3)
     input_name = "input_name"
     input_data_shape = (100, 20)
     output_name = "output_name"
@@ -28,7 +28,7 @@ def test_protein_model_instantiates_correctly_with_protcnn():
 def test_protein_model_get_config_from_config_returns_same_object():
     """Test that ProteinModel get_config_from_config returns same object."""
     # Arrange
-    model = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
+    model = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3, max_pool_size=3)
     input_name = "input_name"
     input_data_shape = (100, 20)
     output_name = "output_name"

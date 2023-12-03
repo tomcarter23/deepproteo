@@ -36,7 +36,8 @@ def test_prot_cnn_can_be_trained_on_simple_input():
     model = ProtCNN(
         num_classes=num_classes,
         conv_out_channels=8,
-        res_kernel_size=3
+        res_kernel_size=3,
+        max_pool_size = 3,
     )
 
     # Build model
@@ -107,6 +108,7 @@ def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
         num_classes=num_classes,
         conv_out_channels=8,
         res_kernel_size=3,
+        max_pool_size=3,
     )
 
     # Build model
