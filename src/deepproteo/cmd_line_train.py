@@ -64,6 +64,14 @@ def parse_args():
         help="The batch size used during training. (default: "
         f"{default_config.train.batch_size})",
     )
+    parser.add_argument(
+        "-v",
+        "--verbosity",
+        metavar="verbosity",
+        dest="v",
+        type=int,
+        help="The training verbosity level. (default: 2)",
+    )
     return parser.parse_args()
 
 
@@ -80,7 +88,10 @@ def train():
     output_name = args.out_name or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
 
     trained_model = api.train(
-        config=config, logs_dir=output_name, tokenization_config=tokenization_config
+        config=config,
+        logs_dir=output_name,
+        tokenization_config=tokenization_config,
+        verbosity=args.v or 2,
     )
 
     models_and_configs_path = pathlib.Path("models_and_configs") / output_name
@@ -90,7 +101,7 @@ def train():
     except (FileExistsError, PermissionError, NotADirectoryError, OSError):
         pass
 
-    print(f"Saving model and configs to file... {models_and_configs_path}")
+    print(f"Saving model and configs to directory... {models_and_configs_path}")
 
     trained_model.save(models_and_configs_path / "model.keras")
 
