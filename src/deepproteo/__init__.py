@@ -1,3 +1,3 @@
-from .api import train
+from . import api
 
-__all__ = ["train"]
+__all__ = ["api"]
