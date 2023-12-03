@@ -38,6 +38,10 @@ class ReduceLROnPlateauConfig(pydantic.BaseModel):
 
         validate_assignment = True
 
+    def get_kwargs(self) -> Dict[str, Any]:
+        """Returns a dictionary of the configuration object."""
+        return self.dict()
+
 
 class EarlyStoppingConfig(pydantic.BaseModel):
     """Configuration object used for early stopping callback.
@@ -62,6 +66,10 @@ class EarlyStoppingConfig(pydantic.BaseModel):
         """ensures that properties are validated on re-assignment."""
 
         validate_assignment = True
+
+    def get_kwargs(self) -> Dict[str, Any]:
+        """Returns a dictionary of the configuration object."""
+        return self.dict()
 
 
 class TrainConfig(pydantic.BaseModel):
