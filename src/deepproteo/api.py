@@ -8,7 +8,12 @@ from deepproteo.data_loader import DataLoader
 from deepproteo.schema import ProteinModelConfig
 
 
-def train(config: ProteinModelConfig, output: str, tokenization_config: Dict[str, Any]):
+def train(
+    config: ProteinModelConfig,
+    output: str,
+    tokenization_config: Dict[str, Any],
+    verbosity: int = 2,
+):
     """Train a model to predict protein sequences.
 
     Args:
@@ -18,6 +23,7 @@ def train(config: ProteinModelConfig, output: str, tokenization_config: Dict[str
         tensorboard logs. i.e. './tensorboard_logs/{output}'.
         tokenization_config (Dict[str, Any]): Configuration object that can be used
         to define the tokenization of the protein sequences.
+        verbosity (int, optional): The verbosity level of the training. Defaults to None.
     """
 
     data_loader_train = DataLoader(
@@ -61,6 +67,7 @@ def train(config: ProteinModelConfig, output: str, tokenization_config: Dict[str
             log_dir=f"{config.train.tensorboard_log_dir}/{output_name}",
             histogram_freq=0,
         ),
+        verbose=verbosity,
     )
 
     return prot_model

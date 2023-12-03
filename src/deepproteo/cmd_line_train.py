@@ -1,16 +1,11 @@
 import argparse
-import datetime
 import json
 import pathlib
 from typing import Any, Dict, Optional
 
-import tensorflow as tf
 import yaml
-from tensorflow import keras
 
-from deepproteo import schema
-
-from .data_loader import DataLoader
+from deepproteo import api, schema
 
 
 def parse_args():
@@ -89,48 +84,9 @@ def train():
     with open(args.tokenization, "r", encoding="utf-8") as file:
         tokenization_config = json.load(file)
 
-    data_loader_train = DataLoader(
-        word2id=tokenization_config["word2id"],
-        fam2label=tokenization_config["fam2label"],
-        **config.train_data_loader.get_kwargs(),
-    )
+    output = args.run_version or None
 
-    data_loader_valid = DataLoader(
-        word2id=tokenization_config["word2id"],
-        fam2label=tokenization_config["fam2label"],
-        **config.valid_data_loader.get_kwargs(),
-    )
-
-    tf_dataset = (
-        data_loader_train.get_tf_dataset()
-        .batch(config.train.batch_size)
-        .prefetch(tf.data.experimental.AUTOTUNE)
-    )
-    tf_dataset_valid = (
-        data_loader_valid.get_tf_dataset()
-        .batch(config.train.batch_size)
-        .prefetch(tf.data.experimental.AUTOTUNE)
-    )
-
-    prot_model = config.get_model(
-        input_data_shape=tf_dataset.element_spec[config.input_name].shape[1:],
-        num_classes=len(tokenization_config["fam2label"]),
-    )
-
-    run_version = args.run_version or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
-
-    # Train model
-    prot_model.fit(
-        tf_dataset,
-        validation_data=tf_dataset_valid,
-        epochs=config.train.epochs,
-        steps_per_epoch=config.train.steps_per_epoch,
-        validation_steps=config.train.validation_steps,
-        callbacks=keras.callbacks.TensorBoard(
-            log_dir=f"{config.train.tensorboard_log_dir}/{run_version}",
-            histogram_freq=0,
-        ),
-    )
+    api.train(config=config, output=output, tokenization_config=tokenization_config)
 
 
 def get_config(args) -> schema.ProteinModelConfig:
