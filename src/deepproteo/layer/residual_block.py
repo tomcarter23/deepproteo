@@ -14,30 +14,36 @@ class ResidualBlock(keras.layers.Layer):
     """
 
     def __init__(
-        self, out_channels: int, dilation: Optional[int] = 1, name: str = "ResidualBlock", **kwargs
+        self,
+        out_channels: int,
+        kernel_size: int,
+        dilation: Optional[int] = 1,
+        name: str = "ResidualBlock",
+        **kwargs,
     ):
         """Initialize residual block."""
         super().__init__(name=name, **kwargs)
         self.out_channels = out_channels
         self.dilation = dilation
+        self.kernel_size = kernel_size
 
         self.activation = keras.layers.ReLU()
 
         self.batch_norm_1 = keras.layers.BatchNormalization()
         self.conv_1 = keras.layers.Conv1D(
             filters=self.out_channels,
-            kernel_size=3,
+            kernel_size=kernel_size,
             use_bias=False,
             padding="same",
             dilation_rate=self.dilation,
             name=f"{self.name}_conv_1",
             data_format="channels_last",
-        )  # need to figure out dilation
+        )
 
         self.batch_norm_2 = keras.layers.BatchNormalization()
         self.conv_2 = keras.layers.Conv1D(
             filters=self.out_channels,
-            kernel_size=3,
+            kernel_size=kernel_size,
             use_bias=False,
             padding="same",
             dilation_rate=1,
@@ -45,7 +51,7 @@ class ResidualBlock(keras.layers.Layer):
             data_format="channels_last",
         )
 
-    def call(self, inputs, *args, **kwargs):
+    def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
         """Pass inputs through residual layer."""
         residual = inputs
 
@@ -78,7 +84,10 @@ class ResidualBlock(keras.layers.Layer):
     def from_config(cls, config):
         """Build residual layer from config."""
         return cls(
-            dilation=config["dilation"], name=config["name"], out_channels=config["out_channels"]
+            dilation=config["dilation"],
+            name=config["name"],
+            out_channels=config["out_channels"],
+            kernel_size=config["kernel_size"],
         )
 
     def get_config(self) -> Dict[str, Any]:
@@ -86,5 +95,5 @@ class ResidualBlock(keras.layers.Layer):
         config = super().get_config()
         config.update(dilation=self.dilation)
         config.update(out_channels=self.out_channels)
-
+        config.update(kernel_size=self.kernel_size)
         return config
