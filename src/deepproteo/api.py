@@ -56,6 +56,22 @@ def train(
 
     output_name = output or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
 
+    callbacks = []
+    if config.train.use_early_stopping:
+        callbacks.append(keras.callbacks.EarlyStopping(**config.train.early_stopping_config))
+
+    if config.train.use_reduce_lr_on_plateau:
+        callbacks.append(
+            keras.callbacks.ReduceLROnPlateau(**config.train.reduce_lr_on_plateau_config)
+        )
+
+    callbacks.append(
+        keras.callbacks.TensorBoard(
+            log_dir=f"{config.train.tensorboard_log_dir}/{output_name}",
+            histogram_freq=0,
+        )
+    )
+
     # Train model
     prot_model.fit(
         tf_dataset,
@@ -63,10 +79,7 @@ def train(
         epochs=config.train.epochs,
         steps_per_epoch=config.train.steps_per_epoch,
         validation_steps=config.train.validation_steps,
-        callbacks=keras.callbacks.TensorBoard(
-            log_dir=f"{config.train.tensorboard_log_dir}/{output_name}",
-            histogram_freq=0,
-        ),
+        callbacks=callbacks,
         verbose=verbosity,
     )
 

@@ -10,17 +10,75 @@ from .utils import get_project_root
 PROJECT_ROOT = get_project_root()
 
 
+class ReduceLROnPlateauConfig(pydantic.BaseModel):
+    """Configuration object used for reduce learning rate on plateau callback.
+
+    Attributes:
+        factor (float): factor by which the learning rate will be reduced. new_lr = lr * factor.
+        patience (int): number of epochs with no improvement
+        after which learning rate will be reduced.
+        monitor (str): quantity to be monitored.
+    """
+
+    factor: float = pydantic.Field(
+        ge=0.0,
+        default=0.5,
+        description="Factor by which the learning rate will be reduced. new_lr = lr * factor.",
+    )
+    patience: int = pydantic.Field(
+        ge=1,
+        default=5,
+        description="Number of epochs with no improvement after"
+        " which learning rate will be reduced.",
+    )
+    monitor: str = pydantic.Field(default="val_loss", description="Quantity to be monitored.")
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+
+class EarlyStoppingConfig(pydantic.BaseModel):
+    """Configuration object used for early stopping callback.
+
+    Attributes:
+        patience (int): number of epochs to wait before stopping.
+        min_delta (float): minimum change in monitored quantity to qualify as improvement.
+        monitor (str): quantity to be monitored.
+    """
+
+    patience: int = pydantic.Field(
+        ge=1, default=10, description="Number of epochs to wait for improvement before stopping."
+    )
+    min_delta: float = pydantic.Field(
+        ge=0.0,
+        default=1e-4,
+        description="Minimum change in monitored quantity to qualify as improvement.",
+    )
+    monitor: str = pydantic.Field(default="val_loss", description="Quantity to be monitored.")
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+
 class TrainConfig(pydantic.BaseModel):
     """Configuration object used when training the ProteinModel to training data.
 
     Attributes:
         batch_size (int): batch_size used during training. Default 64.
+        shuffle_buffer_size (int): size of shuffle buffer. Default 10000.
         epochs (int): number of epochs to train for. Default 400.
         steps_per_epoch (int): number of steps per epoch. Default 50.
         validation_steps (int): number of validation steps. Default 50.
     """
 
     batch_size: int = pydantic.Field(ge=1, default=64, description="Training batch size.")
+    shuffle_buffer_size: int = pydantic.Field(
+        ge=1, default=10000, description="Size of shuffle buffer."
+    )
     epochs: int = pydantic.Field(
         ge=1,
         default=400,
@@ -35,6 +93,19 @@ class TrainConfig(pydantic.BaseModel):
     tensorboard_log_dir: str = pydantic.Field(
         default=f"{PROJECT_ROOT}/../tensorboard_logs",
         description="Directory to save tensorboard logs.",
+    )
+    use_early_stopping: bool = pydantic.Field(
+        default=True, description="Whether to use early stopping callback."
+    )
+    early_stopping_config: EarlyStoppingConfig = pydantic.Field(
+        default_factory=EarlyStoppingConfig, description="Early stopping configuration."
+    )
+    use_reduce_lr_on_plateau: bool = pydantic.Field(
+        default=True, description="Whether to use reduce learning rate on plateau callback."
+    )
+    reduce_lr_on_plateau_config: ReduceLROnPlateauConfig = pydantic.Field(
+        default_factory=ReduceLROnPlateauConfig,
+        description="Reduce learning rate on plateau configuration.",
     )
 
     class Config:  # pylint: disable=missing-class-docstring
