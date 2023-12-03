@@ -1,4 +1,3 @@
-import datetime
 from typing import Any, Dict
 
 import tensorflow as tf
@@ -10,17 +9,17 @@ from deepproteo.schema import ProteinModelConfig
 
 def train(
     config: ProteinModelConfig,
-    output: str,
+    logs_dir: str,
     tokenization_config: Dict[str, Any],
     verbosity: int = 2,
-):
+) -> keras.Model:
     """Train a model to predict protein sequences.
 
     Args:
         config (ProteinModelConfig): Configuration object that can be used to configure and
         train the ProteinModel.
-        output (str): The naming of the subdirectory to save the
-        tensorboard logs. i.e. './tensorboard_logs/{output}'.
+        logs_dir (str): The naming of the subdirectory to save the
+        tensorboard logs. i.e. './tensorboard_logs/{logs_dir}'.
         tokenization_config (Dict[str, Any]): Configuration object that can be used
         to define the tokenization of the protein sequences.
         verbosity (int, optional): The verbosity level of the training. Defaults to None.
@@ -54,20 +53,22 @@ def train(
         num_classes=len(tokenization_config["fam2label"]),
     )
 
-    output_name = output or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
-
     callbacks = []
     if config.train.use_early_stopping:
-        callbacks.append(keras.callbacks.EarlyStopping(**config.train.early_stopping_config))
+        callbacks.append(
+            keras.callbacks.EarlyStopping(**config.train.early_stopping_config.get_kwargs())
+        )
 
     if config.train.use_reduce_lr_on_plateau:
         callbacks.append(
-            keras.callbacks.ReduceLROnPlateau(**config.train.reduce_lr_on_plateau_config)
+            keras.callbacks.ReduceLROnPlateau(
+                **config.train.reduce_lr_on_plateau_config.get_kwargs()
+            )
         )
 
     callbacks.append(
         keras.callbacks.TensorBoard(
-            log_dir=f"{config.train.tensorboard_log_dir}/{output_name}",
+            log_dir=f"{config.train.tensorboard_log_dir}/{logs_dir}",
             histogram_freq=0,
         )
     )

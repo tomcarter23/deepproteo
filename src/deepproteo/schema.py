@@ -27,7 +27,7 @@ class ReduceLROnPlateauConfig(pydantic.BaseModel):
     )
     patience: int = pydantic.Field(
         ge=1,
-        default=5,
+        default=4,
         description="Number of epochs with no improvement after"
         " which learning rate will be reduced.",
     )
@@ -37,6 +37,10 @@ class ReduceLROnPlateauConfig(pydantic.BaseModel):
         """ensures that properties are validated on re-assignment."""
 
         validate_assignment = True
+
+    def get_kwargs(self) -> Dict[str, Any]:
+        """Returns a dictionary of the configuration object."""
+        return self.dict()
 
 
 class EarlyStoppingConfig(pydantic.BaseModel):
@@ -49,7 +53,7 @@ class EarlyStoppingConfig(pydantic.BaseModel):
     """
 
     patience: int = pydantic.Field(
-        ge=1, default=10, description="Number of epochs to wait for improvement before stopping."
+        ge=1, default=7, description="Number of epochs to wait for improvement before stopping."
     )
     min_delta: float = pydantic.Field(
         ge=0.0,
@@ -62,6 +66,10 @@ class EarlyStoppingConfig(pydantic.BaseModel):
         """ensures that properties are validated on re-assignment."""
 
         validate_assignment = True
+
+    def get_kwargs(self) -> Dict[str, Any]:
+        """Returns a dictionary of the configuration object."""
+        return self.dict()
 
 
 class TrainConfig(pydantic.BaseModel):

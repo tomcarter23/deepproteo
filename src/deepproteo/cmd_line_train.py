@@ -1,5 +1,7 @@
 import argparse
+import datetime
 import json
+import os
 import pathlib
 from typing import Any, Dict, Optional
 
@@ -39,11 +41,11 @@ def parse_args():
     )
     parser.add_argument(
         "-o",
-        "--out-model",
-        metavar="out_file",
-        dest="out_file",
+        "--out-name",
+        metavar="out_name",
+        dest="out_name",
         type=pathlib.Path,
-        help="The destination path for the trained model.",
+        help="The destination path for the trained model, configs and tensorboard logs.",
     )
     parser.add_argument(
         "-e",
@@ -62,15 +64,6 @@ def parse_args():
         help="The batch size used during training. (default: "
         f"{default_config.train.batch_size})",
     )
-    parser.add_argument(
-        "-rv",
-        "--run-version",
-        metavar="run_version",
-        dest="run_version",
-        type=str,
-        help="The label to give to the current run. "
-        "(default: current date and time in format 'Y-M-D_H:M:S')",
-    )
     return parser.parse_args()
 
 
@@ -84,9 +77,28 @@ def train():
     with open(args.tokenization, "r", encoding="utf-8") as file:
         tokenization_config = json.load(file)
 
-    output = args.run_version or None
+    output_name = args.out_name or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
 
-    api.train(config=config, output=output, tokenization_config=tokenization_config)
+    trained_model = api.train(
+        config=config, logs_dir=output_name, tokenization_config=tokenization_config
+    )
+
+    models_and_configs_path = pathlib.Path("models_and_configs") / output_name
+
+    try:
+        os.makedirs(models_and_configs_path)
+    except (FileExistsError, PermissionError, NotADirectoryError, OSError):
+        pass
+
+    print(f"Saving model and configs to file... {models_and_configs_path}")
+
+    trained_model.save(models_and_configs_path / "model.keras")
+
+    with open(models_and_configs_path / "tokenization.json", "w", encoding="utf-8") as file:
+        json.dump(tokenization_config, file, indent=4)
+
+    with open(models_and_configs_path / "config.yaml", "w", encoding="utf-8") as file:
+        yaml.dump(config.dict(), file, indent=4)
 
 
 def get_config(args) -> schema.ProteinModelConfig:
