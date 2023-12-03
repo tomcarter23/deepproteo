@@ -8,7 +8,7 @@ def test_prot_cnn_is_instantiated_correctly():
     """Test that ProtCNN is instantiated correctly."""
     # Arrange # Act
 
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
 
     # Assert
     assert pcnn.name == "ProtCNN"
@@ -17,7 +17,7 @@ def test_prot_cnn_is_instantiated_correctly():
     assert pcnn.residual_block_2.name == "ProtCNN_residual_block_2"
     assert pcnn.max_pool.name == "ProtCNN_max_pool"
     assert pcnn.flatten.name == "ProtCNN_flatten"
-    assert pcnn.linear.name == "ProtCNN_linear"
+    assert pcnn.linear.name == "ProtCNN_output"
     assert pcnn.conv_1.filters == 32
     assert pcnn.conv_1.kernel_size == (1,)
     assert pcnn.conv_1.use_bias is False
@@ -34,7 +34,7 @@ def test_prot_cnn_is_instantiated_correctly():
 def test_prot_cnn_call():
     """Test that ProtCNN call method works as expected."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
 
     # Act # Assert
     assert pcnn(tf.ones((1, 100, 20))).shape == (1, 2)
@@ -43,7 +43,7 @@ def test_prot_cnn_call():
 def test_prot_cnn_build():
     """Test that ProtCNN build method works as expected."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, res_kernel_size=3)
 
     # Act
     pcnn.build((None, 100, 20))
@@ -60,7 +60,7 @@ def test_prot_cnn_build():
 def test_prot_cnn_get_config_from_config_returns_same_object():
     """Test that ProtCNN get_config_from_config method returns same object."""
     # Arrange
-    pcnn = ProtCNN(conv_out_channels=32, num_classes=2)
+    pcnn = ProtCNN(conv_out_channels=32, num_classes=2, name="pcnn", res_kernel_size=3)
     config = pcnn.get_config()
 
     # Act

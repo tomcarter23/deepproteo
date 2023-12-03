@@ -7,19 +7,22 @@ from tensorflow import keras
 from .residual_block import ResidualBlock
 
 
-class ProtCNN(keras.layers.Layer):
+class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attributes
     """Implementation of the ProtCNN.
 
     Args:
         conv_out_channels: Number of output channels in each convolution layer.
     """
 
-    def __init__(self, conv_out_channels: int, num_classes: int, name: str = "ProtCNN"):
+    def __init__(
+        self, conv_out_channels: int, num_classes: int, res_kernel_size: int, name: str = "ProtCNN"
+    ):
         """Initialize ProtCNN."""
         super().__init__(name=name)
 
         self.conv_out_channels = conv_out_channels
         self.num_classes = num_classes
+        self.res_kernel_size = res_kernel_size
 
         self.conv_1 = keras.layers.Conv1D(
             filters=conv_out_channels,
@@ -29,18 +32,25 @@ class ProtCNN(keras.layers.Layer):
             data_format="channels_last",
         )
         self.residual_block_1 = ResidualBlock(
-            out_channels=conv_out_channels, dilation=2, name=f"{self.name}_residual_block_1"
+            out_channels=conv_out_channels,
+            kernel_size=res_kernel_size,
+            dilation=2,
+            name=f"{self.name}_residual_block_1",
         )
         self.residual_block_2 = ResidualBlock(
-            out_channels=conv_out_channels, dilation=3, name=f"{self.name}_residual_block_2"
+            out_channels=conv_out_channels,
+            kernel_size=res_kernel_size,
+            dilation=3,
+            name=f"{self.name}_residual_block_2",
         )
 
         self.max_pool = keras.layers.MaxPooling1D(
             pool_size=3, strides=2, name=f"{self.name}_max_pool"
         )
         self.flatten = keras.layers.Flatten(name=f"{self.name}_flatten")
+
         self.linear = keras.layers.Dense(
-            num_classes, activation="softmax", name=f"{self.name}_linear"
+            num_classes, activation="softmax", name=f"{self.name}_output"
         )
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
@@ -69,7 +79,9 @@ class ProtCNN(keras.layers.Layer):
         self.max_pool.build(input_shape=max_pool_input_shape)
         flatten_input_shape = self.max_pool.compute_output_shape(input_shape=max_pool_input_shape)
         self.flatten.build(input_shape=flatten_input_shape)
+
         linear_input_shape = self.flatten.compute_output_shape(input_shape=flatten_input_shape)
+
         self.linear.build(input_shape=linear_input_shape)
 
     @classmethod
@@ -78,6 +90,7 @@ class ProtCNN(keras.layers.Layer):
         return cls(
             conv_out_channels=config["conv_out_channels"],
             num_classes=config["num_classes"],
+            res_kernel_size=config["res_kernel_size"],
             name=config["name"],
         )
 
@@ -87,4 +100,5 @@ class ProtCNN(keras.layers.Layer):
         config.update(__class__=self.__class__.__name__)
         config.update(conv_out_channels=self.conv_out_channels)
         config.update(num_classes=self.num_classes)
+        config.update(res_kernel_size=self.res_kernel_size)
         return config

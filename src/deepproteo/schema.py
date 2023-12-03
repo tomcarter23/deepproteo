@@ -158,6 +158,12 @@ class ProtCNNConfig(pydantic.BaseModel):
     conv_out_channels: int = pydantic.Field(
         ge=1, default=128, description="Number of output channels of the convolutional layers."
     )
+    res_kernel_size: int = pydantic.Field(
+        ge=2, le=10, default=3, description="Kernel size to use in the residual layers."
+    )
+    max_pool_size: int = pydantic.Field(
+        ge=2, le=5, default=2, description="Pool size to use in the max pooling layer."
+    )
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""
@@ -168,6 +174,7 @@ class ProtCNNConfig(pydantic.BaseModel):
         return ProtCNN(
             conv_out_channels=self.conv_out_channels,
             num_classes=num_classes,
+            res_kernel_size=self.res_kernel_size,
         )
 
 

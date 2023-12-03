@@ -34,7 +34,7 @@ class DataLoader:
         self.split = split
 
     @staticmethod
-    def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.Series, pd.Series]:
         """Read data from files.
 
         Args:
