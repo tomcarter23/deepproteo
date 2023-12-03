@@ -20,8 +20,10 @@ dependencies = [
   "numpy",
   "pandas",
   "tensorboard",
-  "tensorflow>=2; platform_machine=='x86_64' and platform_system=='Darwin'",
+  "tensorflow>=2; platform_machine!='arm64' and platform_system!='Darwin'",
   "tensorflow-macos>=2; platform_machine=='arm64' and platform_system=='Darwin'",
+  "pydantic",
+  "pyyaml",
 ]
 
 [project.optional-dependencies]

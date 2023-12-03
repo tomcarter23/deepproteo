@@ -1,5 +1,7 @@
 numpy==1.24.3
 pandas==2.0.3
 tensorboard==2.13.0
-tensorflow==2.13.0; ; platform_machine!='arm64' or platform_system!='Darwin'
-tensorflow-macos==2.13.0; ; platform_machine=='arm64' or platform_system=='Darwin'
+tensorflow==2.13.0; sys_platform != 'darwin'
+tensorflow-macos==2.13.0; sys_platform == 'darwin'
+pydantic==1.10.13
+PyYAML==6.0.1
