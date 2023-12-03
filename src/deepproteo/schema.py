@@ -88,7 +88,7 @@ class TrainConfig(pydantic.BaseModel):
         ge=1, default=50, description="Number of steps per epoch."
     )
     validation_steps: int = pydantic.Field(
-        ge=1, default=50, description="Number of validation steps."
+        ge=1, default=10, description="Number of validation steps."
     )
     tensorboard_log_dir: str = pydantic.Field(
         default=f"{PROJECT_ROOT}/../tensorboard_logs",
