@@ -37,5 +37,6 @@ repos:
               "-sn", # Don't display the score
               "--extension-pkg-allow-list",
               "deepproteo",
+              "--load-plugins=pylint_pydantic"
           ]
 ...
