@@ -39,6 +39,8 @@ def train(
 
     tf_dataset = (
         data_loader_train.get_tf_dataset()
+        .shuffle(config.train.shuffle_buffer_size)
+        .repeat()
         .batch(config.train.batch_size)
         .prefetch(tf.data.experimental.AUTOTUNE)
     )
