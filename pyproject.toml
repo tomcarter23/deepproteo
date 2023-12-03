@@ -96,5 +96,5 @@ module = "numpy"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = "deepproteo"
+module = "tensorflow"
 ignore_missing_imports = true
