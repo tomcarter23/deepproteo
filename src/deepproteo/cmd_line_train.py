@@ -74,7 +74,7 @@ def parse_args():
         dest="run_version",
         type=str,
         help="The label to give to the current run. "
-        "(default: current date and time in format '%Y-%m-%d_%H:%M:%S')",
+        "(default: current date and time in format 'Y-M-D_H:M:S')",
     )
     return parser.parse_args()
 
