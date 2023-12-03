@@ -1,6 +1,6 @@
-from pathlib import Path
+import pathlib
 
 
-def get_project_root() -> Path:
+def get_project_root() -> pathlib.Path:
     """Returns project root folder."""
-    return Path(__file__).parent.parent
+    return pathlib.Path(__file__).parent.parent
