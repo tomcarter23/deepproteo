@@ -13,7 +13,7 @@ def train(
     output: str,
     tokenization_config: Dict[str, Any],
     verbosity: int = 2,
-):
+) -> keras.Model:
     """Train a model to predict protein sequences.
 
     Args:
