@@ -35,6 +35,7 @@ def train(
         word2id=tokenization_config["word2id"],
         fam2label=tokenization_config["fam2label"],
         **config.valid_data_loader.get_kwargs(),
+        load_class_weight=config.weight_classes,
     )
 
     tf_dataset = (

@@ -192,6 +192,9 @@ class ProteinModelConfig(pydantic.BaseModel):
     model: ProtCNNConfig = pydantic.Field(default_factory=ProtCNNConfig)
     input_name: str = pydantic.Field(default="sequence", description="Name of the input layer.")
     output_name: str = pydantic.Field(default="target", description="Name of the output layer.")
+    weight_classes: bool = pydantic.Field(
+        default=False, description="Whether to weight the classes by 1/frequency."
+    )
     train_data_loader: DataLoaderConfig = pydantic.Field(
         default_factory=lambda: DataLoaderConfig(
             data_path=f"{PROJECT_ROOT}/../random_split", split="train"

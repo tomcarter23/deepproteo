@@ -51,16 +51,20 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         x = data[self.input_name]
         y = data[self.output_name]
 
+        sample_weight = None
+        if "sample_weight" in data:
+            sample_weight = data["sample_weight"]
+
         with tf.GradientTape() as tape:
             # Forward pass
             y_pred = self(x, training=True)
             # Compute the loss value
-            loss = self.compute_loss(y=y, y_pred=y_pred, sample_weight=None)
+            loss = self.compute_loss(y=y, y_pred=y_pred, sample_weight=sample_weight)
 
         # Compute gradients
         self.optimizer.minimize(loss, self.trainable_variables, tape=tape)
 
-        metrics = self.compute_metrics(data, y, y_pred, sample_weight=None)
+        metrics = self.compute_metrics(data, y, y_pred, sample_weight=sample_weight)
 
         return metrics
 

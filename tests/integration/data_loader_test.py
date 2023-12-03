@@ -106,3 +106,22 @@ def test_data_loader__generate_data_yields_correct_data():
         [0.0, 1.0, 0.0, 0.0, 0.0],
         [0.0, 1.0, 0.0, 0.0, 0.0],
     ]
+
+
+def test_data_loader_get_class_weights_gives_correct_weights():
+    """Test that data loader gives correct class weights."""
+
+    word2id = {"<pad>": 0, "<unk>": 1, "A": 2, "B": 3, "C": 4}
+    fam2label = {"<unk>": 0, "PF01967.21": 1, "PF12746.7": 2}
+
+    data_loader = DataLoader(
+        word2id=word2id,
+        fam2label=fam2label,
+        max_len=10,
+        data_path=TEST_DATA_PATH,
+        split="partition1",
+    )
+
+    class_weights = data_loader.get_class_weights()
+
+    assert class_weights == {0: 1.0, 1: 1.0, 2: 1.0}

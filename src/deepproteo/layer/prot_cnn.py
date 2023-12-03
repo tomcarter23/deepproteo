@@ -1,4 +1,3 @@
-"""Module provding the ProtCNN."""
 from typing import Any, Dict
 
 import tensorflow as tf
