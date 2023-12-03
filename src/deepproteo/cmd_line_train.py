@@ -137,7 +137,7 @@ def get_config(args) -> schema.ProteinModelConfig:
     """Get the config and append with any additional, separate command line arguments.
 
     Returns:
-        SynthesizerConfig: The config to use for synthesis.
+        ProteinModelConfig: The config to use for the ProteinModel.
     """
 
     d = yaml.full_load(args.config.read_text()) if args.config is not None else None
@@ -152,8 +152,7 @@ def get_config(args) -> schema.ProteinModelConfig:
 
 
 def generate_default_config() -> Dict[str, Any]:
-    """Generates the default config for the supplied
-    DataFrame to be used in training and synthesis."""
+    """Generates the default config for ProteinModel."""
 
     return schema.ProteinModelConfig().dict()
 
