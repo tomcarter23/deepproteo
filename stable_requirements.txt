@@ -1,0 +1,5 @@
+numpy==1.24.3
+pandas==2.0.3
+tensorboard==2.13.0
+tensorflow==2.13.0; ; platform_machine!='arm64' or platform_system!='Darwin'
+tensorflow-macos==2.13.0; ; platform_machine=='arm64' or platform_system=='Darwin'
