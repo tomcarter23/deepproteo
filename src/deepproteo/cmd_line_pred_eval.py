@@ -3,8 +3,8 @@ import json
 import pathlib
 from typing import Any, Dict, Optional
 
+import tensorflow as tf
 import yaml
-from tensorflow import keras
 
 from deepproteo import api, schema
 
@@ -31,7 +31,7 @@ def parse_args():
     )
     parser.add_argument(
         metavar="model",
-        dest="m",
+        dest="model",
         type=pathlib.Path,
         help="Path to the model to evaluate.",
     )
@@ -40,7 +40,7 @@ def parse_args():
         "--generate-config",
         metavar="default-pred-eval-config.yaml",
         action=GenerateAction,
-        generate_arg="default-config.yaml",
+        generate_arg="default-pred-eval-config.yaml",
         type=pathlib.Path,
         help="Generate a config file with default values.",
     )
@@ -68,6 +68,14 @@ def parse_args():
         type=int,
         help="Verbosity level. (default: 2)",
     )
+    parser.add_argument(
+        "-n",
+        "--num-samples",
+        metavar="num_samples",
+        dest="n",
+        type=int,
+        help="The number of samples to evaluate. (default: -1) which is all samples.",
+    )
 
     args = parser.parse_args()
     return args
@@ -84,15 +92,16 @@ def predict_evaluate():
     with open(args.tokenization, "r", encoding="utf-8") as file:
         tokenization = json.load(file)
 
-    model = keras.model.load_model(args.model)
+    model = tf.keras.models.load_model(args.model)
 
     # Predict and evaluate
     pred_eval_results = api.predict_evaluate(
         model=model,
         config=config,
         tokenization_config=tokenization,
-        batch_size=args.bs,
+        batch_size=config.batch_size,
         verbosity=args.v or 2,
+        num_samples=args.n or -1,
     )
 
     print(pred_eval_results["eval_metrics"])

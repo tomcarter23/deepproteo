@@ -232,7 +232,7 @@ class RocAucMetricConfig(pydantic.BaseModel):
     """
 
     name: str = pydantic.Field(default="roc_auc", description="Name of the metric.")
-    num_thresholds: str = pydantic.Field(
+    num_thresholds: int = pydantic.Field(
         default=200, description="Number of thresholds to use to calalculate the ROC AUC."
     )
 
@@ -260,7 +260,7 @@ class PrAucMetricConfig(pydantic.BaseModel):
     """
 
     name: str = pydantic.Field(default="precision_recall_auc", description="Name of the metric.")
-    num_thresholds: str = pydantic.Field(
+    num_thresholds: int = pydantic.Field(
         default=200, description="Number of thresholds to use to calalculate the PR AUC."
     )
 
@@ -366,6 +366,7 @@ class PredictEvaluateConfig(pydantic.BaseModel):
             data_path=f"{PROJECT_ROOT}/../random_split", split="test"
         )
     )
+    batch_size: int = pydantic.Field(default=64, description="Batch size to use for prediction.")
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""

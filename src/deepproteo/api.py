@@ -96,6 +96,7 @@ def predict_evaluate(
     tokenization_config: Dict[str, Any],
     batch_size: int = 32,
     verbosity: int = 2,
+    num_samples: int = -1,
 ) -> Dict[str, Any]:
     """Predict and evaluate the model on the given data_loader.
 
@@ -107,6 +108,8 @@ def predict_evaluate(
         to define the tokenization of the protein sequences.
         batch_size (int, optional): The batch size to use for the evaluation. Defaults to 32.
         verbosity (int, optional): The verbosity level of the evaluation. Defaults to 2.
+        num_samples (int, optional): The number of data to use for the evaluation.
+        Defaults to -1 which will use the whole dataset.
     """
 
     data_loader = DataLoader(
@@ -116,11 +119,16 @@ def predict_evaluate(
     )
 
     tf_dataset_predict = (
-        data_loader.get_tf_dataset().batch(batch_size).prefetch(tf.data.experimental.AUTOTUNE)
+        data_loader.get_tf_dataset()
+        .take(num_samples)
+        .batch(batch_size)
+        .prefetch(tf.data.experimental.AUTOTUNE)
     )
 
     tf_dataset_evaluate = (
-        data_loader.get_tf_dataset().batch(batch_size).prefetch(tf.data.experimental.AUTOTUNE),
+        data_loader.get_tf_dataset()
+        .take(num_samples)
+        .batch(batch_size)  # .prefetch(tf.data.experimental.AUTOTUNE),
     )
 
     # Predict model
@@ -129,15 +137,21 @@ def predict_evaluate(
         verbose=verbosity,
     )
 
+    # Compile model with new metrics
+    model.compile(
+        loss=model.loss,
+        metrics=model.metrics
+        + config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"])),
+    )
+
     # Evaluate model
     eval_metrics = model.evaluate(
         tf_dataset_evaluate,
         verbose=verbosity,
-        metrics=config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"])),
     )
 
     # Convert predictions to class labels
-    predictions = tf.argmax(predictions, axis=1).numpy()
+    predictions = tf.argmax(predictions[model.output_name], axis=1).numpy()
 
     label2fam = {v: k for k, v in tokenization_config["fam2label"].items()}
 

@@ -84,6 +84,16 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         # Note that it will include the loss (tracked in self.metrics).
         return {m.name: m.result() for m in self.metrics}
 
+    def predict_step(self, data, **kwargs):
+        """Predict step for the model keras model.
+
+        Overriding allows us to use the x feature to be extracted from the data.
+        """
+
+        x = data[self.input_name]
+
+        return super().predict_step(x, **kwargs)
+
     @classmethod
     def from_config(cls, config, custom_objects=None):
         """Create a ProtCNN from its config."""
