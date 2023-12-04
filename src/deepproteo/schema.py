@@ -366,7 +366,7 @@ class PredictEvaluateConfig(pydantic.BaseModel):
             data_path=f"{PROJECT_ROOT}/../random_split", split="test"
         )
     )
-    batch_size: int = pydantic.Field(default=64, description="Batch size to use for prediction.")
+    batch_size: int = pydantic.Field(default=1024, description="Batch size to use for prediction.")
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""

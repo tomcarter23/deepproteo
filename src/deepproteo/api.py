@@ -1,4 +1,4 @@
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 import tensorflow as tf
 from tensorflow import keras
@@ -94,7 +94,7 @@ def predict_evaluate(
     model: keras.Model,
     config: PredictEvaluateConfig,
     tokenization_config: Dict[str, Any],
-    batch_size: int = 32,
+    batch_size: int,
     verbosity: int = 2,
     num_samples: int = -1,
 ) -> Dict[str, Any]:
@@ -106,7 +106,7 @@ def predict_evaluate(
         predict and evaluate the model.
         tokenization_config (Dict[str, Any]): Configuration object that can be used
         to define the tokenization of the protein sequences.
-        batch_size (int, optional): The batch size to use for the evaluation. Defaults to 32.
+        batch_size (int, optional): The batch size to use for the evaluation.
         verbosity (int, optional): The verbosity level of the evaluation. Defaults to 2.
         num_samples (int, optional): The number of data to use for the evaluation.
         Defaults to -1 which will use the whole dataset.
@@ -128,7 +128,7 @@ def predict_evaluate(
     tf_dataset_evaluate = (
         data_loader.get_tf_dataset()
         .take(num_samples)
-        .batch(batch_size)  # .prefetch(tf.data.experimental.AUTOTUNE),
+        .batch(batch_size)
     )
 
     # Predict model
@@ -137,18 +137,12 @@ def predict_evaluate(
         verbose=verbosity,
     )
 
-    # Compile model with new metrics
-    model.compile(
-        loss=model.loss,
-        metrics=model.metrics
-        + config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"])),
-    )
-
     # Evaluate model
-    eval_metrics = model.evaluate(
-        tf_dataset_evaluate,
-        verbose=verbosity,
-    )
+    metrics = model.metrics + config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"]))
+
+    eval_metrics = evaluate_metrics(tf_dataset_evaluate, model, metrics)
+
+    eval_metrics = {name: metric.numpy() for name, metric in eval_metrics.items()}
 
     # Convert predictions to class labels
     predictions = tf.argmax(predictions[model.output_name], axis=1).numpy()
@@ -162,3 +156,27 @@ def predict_evaluate(
         "eval_metrics": eval_metrics,
         "predictions": predictions,
     }
+
+@tf.function
+def evaluate_metrics(dataset: tf.data.Dataset, model: tf.keras.Model, metrics: List[tf.keras.metrics.Metric]) -> Dict[str, Any]:
+    """Evaluate the metrics on the given labels and predictions.
+
+    Args:
+        dataset (tf.data.Dataset): The dataset to evaluate the metrics on.
+        model (tf.keras.Model): The model to evaluate.
+        metrics (List[tf.keras.metrics.Metric]): The metrics to evaluate.
+
+    Returns:
+        Dict[str, float]: The evaluated metrics.
+    """
+    for metric in metrics:
+        metric.reset_states()
+
+    for data in dataset:
+        for metric in metrics:
+            metric.update_state(
+                data[model.output_name],
+                model(data, training=False)[model.output_name],
+            )
+
+    return {metric.name: metric.result() for metric in metrics}

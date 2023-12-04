@@ -92,7 +92,7 @@ def predict_evaluate():
     with open(args.tokenization, "r", encoding="utf-8") as file:
         tokenization = json.load(file)
 
-    model = tf.keras.models.load_model(args.model)
+    model = tf.keras.models.load_model(args.model, compile=False)
 
     # Predict and evaluate
     pred_eval_results = api.predict_evaluate(
