@@ -172,7 +172,7 @@ class DataLoader:
             Dict[int, float]: Dictionary mapping class indices to weights.
         """
 
-        class_weights = {}
+        class_weights: Dict[int, float] = {}
         for label in labels:
             label_int = self.fam2label.get(label, self.fam2label["<unk>"])
             class_weights[label_int] = class_weights.get(label_int, 0) + 1
