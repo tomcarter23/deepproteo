@@ -101,7 +101,7 @@ class DataLoader:
                 },
                 output_shapes={
                     "sequence": tf.TensorShape([self.max_len, len(self.word2id)]),
-                    "target": tf.TensorShape(()),
+                    "target": tf.TensorShape((len(self.fam2label))),
                     "sample_weight": tf.TensorShape(()),
                 },
             )
@@ -111,7 +111,7 @@ class DataLoader:
             output_types={"sequence": tf.int32, "target": tf.int32},
             output_shapes={
                 "sequence": tf.TensorShape([self.max_len, len(self.word2id)]),
-                "target": tf.TensorShape(()),
+                "target": tf.TensorShape((len(self.fam2label))),
             },
         )
 
@@ -161,9 +161,9 @@ class DataLoader:
 
         label_tf = tf.convert_to_tensor(np.array(label_int), dtype=tf.int32)
 
-        # one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
+        one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
 
-        return label_tf
+        return one_hot_label
 
     def get_class_weights(self, labels: pd.Series) -> Dict[int, float]:
         """Compute class weights as inverse of class frequencies.

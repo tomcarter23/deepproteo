@@ -44,6 +44,7 @@ test = [
 [project.scripts]
 dptokenize = "deepproteo.cmd_line_tokenize:tokenize"
 dptrain = "deepproteo.cmd_line_train:train"
+dppredict = "deepproteo.cmd_line_pred_eval:predict_evaluate"
 
 
 [tool.setuptools.packages.find]
@@ -97,4 +98,12 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = "tensorflow"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "absl"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "absl.logging"
 ignore_missing_imports = true

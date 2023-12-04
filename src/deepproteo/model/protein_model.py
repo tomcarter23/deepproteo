@@ -30,8 +30,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
 
         self.compile(
             optimizer=keras.optimizers.Adam(learning_rate=0.001),
-            loss={output_name: keras.losses.SparseCategoricalCrossentropy()},
-            metrics={output_name: keras.metrics.SparseCategoricalAccuracy()},
+            loss={output_name: keras.losses.CategoricalCrossentropy()},
+            metrics={output_name: keras.metrics.CategoricalAccuracy()},
         )
 
         # NOTE: These class variable assignments have to come after
@@ -83,6 +83,16 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         # Return a dict mapping metric names to current value.
         # Note that it will include the loss (tracked in self.metrics).
         return {m.name: m.result() for m in self.metrics}
+
+    def predict_step(self, data, **kwargs):
+        """Predict step for the model keras model.
+
+        Overriding allows us to use the x feature to be extracted from the data.
+        """
+
+        x = data[self.input_name]
+
+        return super().predict_step(x, **kwargs)
 
     @classmethod
     def from_config(cls, config, custom_objects=None):

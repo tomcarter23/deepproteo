@@ -1,7 +1,8 @@
 # pylint: disable=too-few-public-methods
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, List, Tuple
 
 import pydantic
+from tensorflow import keras
 
 from .layer import ProtCNN
 from .model import ProteinModel
@@ -220,3 +221,154 @@ class ProteinModelConfig(pydantic.BaseModel):
             input_data_shape=input_data_shape,
             output_name=self.output_name,
         )
+
+
+class RocAucMetricConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the ROCAUCMetric.
+
+    Attributes:
+        name: Name of the metric.
+        num_thresholds: Number of thresholds to use to calalculate the ROC AUC.
+    """
+
+    name: str = pydantic.Field(default="roc_auc", description="Name of the metric.")
+    num_thresholds: int = pydantic.Field(
+        default=200, description="Number of thresholds to use to calalculate the ROC AUC."
+    )
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metric(self, num_labels: int) -> keras.metrics.Metric:
+        return keras.metrics.AUC(
+            curve="ROC",
+            name=self.name,
+            num_thresholds=self.num_thresholds,
+            num_labels=num_labels,
+            multi_label=True,
+        )
+
+
+class PrAucMetricConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the PrAucMetric.
+
+    Attributes:
+        name: Name of the metric.
+        num_thresholds: Number of thresholds to use to calalculate the PR AUC.
+    """
+
+    name: str = pydantic.Field(default="precision_recall_auc", description="Name of the metric.")
+    num_thresholds: int = pydantic.Field(
+        default=200, description="Number of thresholds to use to calalculate the PR AUC."
+    )
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metric(self, num_labels: int) -> keras.metrics.Metric:
+        return keras.metrics.AUC(
+            curve="PR",
+            name=self.name,
+            num_thresholds=self.num_thresholds,
+            num_labels=num_labels,
+            multi_label=True,
+        )
+
+
+class PrecisionMetricConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the PrecisionMetric.
+
+    Attributes:
+        name: Name of the metric.
+        top_k: Top-k predictions to consider when calculating precision.
+    """
+
+    name: str = pydantic.Field(default="precision", description="Name of the metric.")
+    top_k: int = pydantic.Field(
+        default=10, description="The top-k predictions to consider when calculating precision"
+    )
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metric(self) -> keras.metrics.Metric:
+        return keras.metrics.Precision(name=self.name, top_k=self.top_k)
+
+
+class RecallMetricConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the RecallMetric.
+
+    Attributes:
+        name: Name of the metric.
+        top_k: Top-k predictions to consider when calculating recall.
+    """
+
+    name: str = pydantic.Field(default="recall", description="Name of the metric.")
+    top_k: int = pydantic.Field(
+        default=10, description="The top-k predictions to consider when calculating recall"
+    )
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metric(self) -> keras.metrics.Metric:
+        return keras.metrics.Recall(name=self.name, top_k=self.top_k)
+
+
+class MetricsConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the metrics.
+
+    Attributes:
+        roc_auc: Configuration for the ROC AUC metric.
+        pr_auc: Configuration for the PR AUC metric.
+        precision: Configuration for the precision metric.
+        recall: Configuration for the recall metric.
+    """
+
+    roc_auc: RocAucMetricConfig = pydantic.Field(default_factory=RocAucMetricConfig)
+    pr_auc: PrAucMetricConfig = pydantic.Field(default_factory=PrAucMetricConfig)
+    precision: PrecisionMetricConfig = pydantic.Field(default_factory=PrecisionMetricConfig)
+    recall: RecallMetricConfig = pydantic.Field(default_factory=RecallMetricConfig)
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metrics(self, num_labels: int) -> List[keras.metrics.Metric]:
+        return [
+            self.roc_auc.get_metric(num_labels=num_labels),
+            self.pr_auc.get_metric(num_labels=num_labels),
+            self.precision.get_metric(),
+            self.recall.get_metric(),
+        ]
+
+
+class PredictEvaluateConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the predict and evaluate functions.
+
+    Attributes:
+        data_loader: Configuration for the data loader.
+        metrics: Configuration for the metrics.
+    """
+
+    metrics: MetricsConfig = pydantic.Field(default_factory=MetricsConfig)
+    data_loader: DataLoaderConfig = pydantic.Field(
+        default_factory=lambda: DataLoaderConfig(
+            data_path=f"{PROJECT_ROOT}/../random_split", split="test"
+        )
+    )
+    batch_size: int = pydantic.Field(default=1024, description="Batch size to use for prediction.")
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True

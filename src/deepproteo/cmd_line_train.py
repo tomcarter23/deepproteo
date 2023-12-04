@@ -8,10 +8,16 @@ from typing import Any, Dict, Optional
 import yaml
 
 from deepproteo import api, schema
+from deepproteo.banner import print_banner
 
 
 def parse_args():
     """Parse command line arguments."""
+
+    print_banner()
+
+    print("Welcome to DeepProteo!")
+    print("You are running dptrain, the command line interface for training a model. \n")
 
     default_config = schema.ProteinModelConfig()
 
@@ -33,9 +39,9 @@ def parse_args():
     parser.add_argument(
         "-g",
         "--generate-config",
-        metavar="default-config.yaml",
-        action=InitAction,
-        generate_arg="default-config.yaml",
+        metavar="default-model-config.yaml",
+        action=GenerateAction,
+        generate_arg="default-model-config.yaml",
         type=pathlib.Path,
         help="Generate a config file with default values.",
     )
@@ -157,7 +163,7 @@ def load_and_validate_config(config: Optional[Dict] = None):
     return schema.ProteinModelConfig(**config)
 
 
-class InitAction(argparse.Action):  # pylint: disable=too-few-public-methods
+class GenerateAction(argparse.Action):  # pylint: disable=too-few-public-methods
     """Action to generate a default config file and exit."""
 
     def __init__(self, option_strings, dest, generate_arg, **kwargs):
