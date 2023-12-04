@@ -1,0 +1,153 @@
+import argparse
+import json
+import pathlib
+from typing import Any, Dict, Optional
+
+import yaml
+from tensorflow import keras
+
+from deepproteo import api, schema
+
+
+def parse_args():
+    """Parse command line arguments."""
+
+    default_config = schema.PredictEvaluateConfig()
+
+    parser = argparse.ArgumentParser(
+        prog="dppred", description="Predict and evaluate protein sequences."
+    )
+    parser.add_argument(
+        metavar="tokenization.json",
+        type=pathlib.Path,
+        help="path to tokenization config file.",
+        dest="tokenization",
+    )
+    parser.add_argument(
+        metavar="config.yaml",
+        dest="config",
+        type=pathlib.Path,
+        help="path to predict eval config file.",
+    )
+    parser.add_argument(
+        metavar="model",
+        dest="m",
+        type=pathlib.Path,
+        help="Path to the model to evaluate.",
+    )
+    parser.add_argument(
+        "-g",
+        "--generate-config",
+        metavar="default-pred-eval-config.yaml",
+        action=GenerateAction,
+        generate_arg="default-config.yaml",
+        type=pathlib.Path,
+        help="Generate a config file with default values.",
+    )
+    parser.add_argument(
+        "-o",
+        "--out-name",
+        metavar="out_name",
+        dest="out_name",
+        type=pathlib.Path,
+        help="The destination path for the evaluation results.",
+    )
+    parser.add_argument(
+        "-bs",
+        "--batch-size",
+        metavar="batch_size",
+        dest="bs",
+        type=int,
+        help=f"The batch size to use for the evaluation. (default: {default_config.batch_size})",
+    )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        metavar="verbose",
+        dest="v",
+        type=int,
+        help="Verbosity level. (default: 2)",
+    )
+
+    args = parser.parse_args()
+    return args
+
+
+def predict_evaluate():
+    """Predict and evaluate protein sequences using model."""
+
+    args = parse_args()
+
+    config = get_config(args)
+
+    # Load the tokenization file
+    with open(args.tokenization, "r", encoding="utf-8") as file:
+        tokenization = json.load(file)
+
+    model = keras.model.load_model(args.model)
+
+    # Predict and evaluate
+    pred_eval_results = api.predict_evaluate(
+        model=model,
+        config=config,
+        tokenization_config=tokenization,
+        batch_size=args.bs,
+        verbosity=args.v or 2,
+    )
+
+    print(pred_eval_results["eval_metrics"])
+
+
+def get_config(args) -> schema.PredictEvaluateConfig:
+    """Get the config and append with any additional, separate command line arguments.
+
+    Returns:
+        PredictEvaluateConfig: The config to use for the ProteinModel.
+    """
+
+    d = yaml.full_load(args.config.read_text()) if args.config is not None else None
+    config = load_and_validate_config(d)
+
+    if args.bs is not None:
+        config.train.batch_size = args.bs
+
+    return config
+
+
+def generate_default_config() -> Dict[str, Any]:
+    """Generates the default config for ProteinModel."""
+
+    return schema.PredictEvaluateConfig().dict()
+
+
+def generate_config_and_save(out_file: pathlib.Path) -> None:
+    """Generate a config file with default values and save to a yaml file."""
+
+    config = generate_default_config()
+    with open(out_file, "w", encoding="utf-8") as config_file:
+        yaml.dump(config, config_file)
+
+    print(f"YAML config written to {out_file}")
+
+
+def load_and_validate_config(config: Optional[Dict] = None):
+    """Read and validate the config.
+
+    Args:
+        config (dict): python dictionary object containing configuration.
+    """
+    if config is None:
+        return schema.PredictEvaluateConfig()
+    return schema.PredictEvaluateConfig(**config)
+
+
+class GenerateAction(argparse.Action):  # pylint: disable=too-few-public-methods
+    """Action to generate a default config file and exit."""
+
+    def __init__(self, option_strings, dest, generate_arg, **kwargs):
+        self.generate_arg = generate_arg
+        super().__init__(option_strings, dest, nargs=0, default=argparse.SUPPRESS, **kwargs)
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        generate_config_and_save(self.generate_arg)
+        parser.exit()
