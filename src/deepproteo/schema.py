@@ -350,3 +350,24 @@ class MetricsConfig(pydantic.BaseModel):
             self.precision.get_metric(),
             self.recall.get_metric(),
         ]
+
+
+class PredictEvaluateConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the predict and evaluate functions.
+
+    Attributes:
+        data_loader: Configuration for the data loader.
+        metrics: Configuration for the metrics.
+    """
+
+    metrics: MetricsConfig = pydantic.Field(default_factory=MetricsConfig)
+    data_loader: DataLoaderConfig = pydantic.Field(
+        default_factory=lambda: DataLoaderConfig(
+            data_path=f"{PROJECT_ROOT}/../random_split", split="test"
+        )
+    )
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True

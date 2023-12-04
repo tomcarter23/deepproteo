@@ -4,7 +4,7 @@ import tensorflow as tf
 from tensorflow import keras
 
 from deepproteo.data_loader import DataLoader
-from deepproteo.schema import ProteinModelConfig
+from deepproteo.schema import PredictEvaluateConfig, ProteinModelConfig
 
 
 def train(
@@ -88,3 +88,63 @@ def train(
     )
 
     return prot_model
+
+
+def predict_evaluate(
+    model: keras.Model,
+    config: PredictEvaluateConfig,
+    tokenization_config: Dict[str, Any],
+    batch_size: int = 32,
+    verbosity: int = 2,
+) -> Dict[str, Any]:
+    """Predict and evaluate the model on the given data_loader.
+
+    Args:
+        model (keras.Model): The model to evaluate.
+        config (PredictEvaluateConfig): Configuration object that can be used to configure.
+        predict and evaluate the model.
+        tokenization_config (Dict[str, Any]): Configuration object that can be used
+        to define the tokenization of the protein sequences.
+        batch_size (int, optional): The batch size to use for the evaluation. Defaults to 32.
+        verbosity (int, optional): The verbosity level of the evaluation. Defaults to 2.
+    """
+
+    data_loader = DataLoader(
+        word2id=tokenization_config["word2id"],
+        fam2label=tokenization_config["fam2label"],
+        **config.data_loader.get_kwargs(),
+    )
+
+    tf_dataset_predict = (
+        data_loader.get_tf_dataset().batch(batch_size).prefetch(tf.data.experimental.AUTOTUNE)
+    )
+
+    tf_dataset_evaluate = (
+        data_loader.get_tf_dataset().batch(batch_size).prefetch(tf.data.experimental.AUTOTUNE),
+    )
+
+    # Predict model
+    predictions = model.predict(
+        tf_dataset_predict,
+        verbose=verbosity,
+    )
+
+    # Evaluate model
+    eval_metrics = model.evaluate(
+        tf_dataset_evaluate,
+        verbose=verbosity,
+        metrics=config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"])),
+    )
+
+    # Convert predictions to class labels
+    predictions = tf.argmax(predictions, axis=1).numpy()
+
+    label2fam = {v: k for k, v in tokenization_config["fam2label"].items()}
+
+    # Convert class labels to family names
+    predictions = [label2fam[p] for p in predictions]
+
+    return {
+        "eval_metrics": eval_metrics,
+        "predictions": predictions,
+    }
