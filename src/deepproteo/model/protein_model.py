@@ -28,11 +28,11 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
             name=name, inputs={input_name: input_tensor}, outputs={output_name: x}, **kwargs
         )
 
-        #self.compile(
-        #    optimizer=keras.optimizers.Adam(learning_rate=0.001),
-        #    loss={output_name: keras.losses.CategoricalCrossentropy()},
-        #    metrics={output_name: keras.metrics.CategoricalAccuracy()},
-        #)
+        self.compile(
+            optimizer=keras.optimizers.Adam(learning_rate=0.001),
+            loss={output_name: keras.losses.CategoricalCrossentropy()},
+            metrics={output_name: keras.metrics.CategoricalAccuracy()},
+        )
 
         # NOTE: These class variable assignments have to come after
         # the call to super().__init__() to avoid errors

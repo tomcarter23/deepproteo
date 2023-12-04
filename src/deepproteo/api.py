@@ -125,11 +125,7 @@ def predict_evaluate(
         .prefetch(tf.data.experimental.AUTOTUNE)
     )
 
-    tf_dataset_evaluate = (
-        data_loader.get_tf_dataset()
-        .take(num_samples)
-        .batch(batch_size)
-    )
+    tf_dataset_evaluate = data_loader.get_tf_dataset().take(num_samples).batch(batch_size)
 
     # Predict model
     predictions = model.predict(
@@ -138,7 +134,9 @@ def predict_evaluate(
     )
 
     # Evaluate model
-    metrics = model.metrics + config.metrics.get_metrics(num_labels=len(tokenization_config["fam2label"]))
+    metrics = model.metrics + config.metrics.get_metrics(
+        num_labels=len(tokenization_config["fam2label"])
+    )
 
     eval_metrics = evaluate_metrics(tf_dataset_evaluate, model, metrics)
 
@@ -157,8 +155,11 @@ def predict_evaluate(
         "predictions": predictions,
     }
 
+
 @tf.function
-def evaluate_metrics(dataset: tf.data.Dataset, model: tf.keras.Model, metrics: List[tf.keras.metrics.Metric]) -> Dict[str, Any]:
+def evaluate_metrics(
+    dataset: tf.data.Dataset, model: tf.keras.Model, metrics: List[tf.keras.metrics.Metric]
+) -> Dict[str, Any]:
     """Evaluate the metrics on the given labels and predictions.
 
     Args:
@@ -171,6 +172,8 @@ def evaluate_metrics(dataset: tf.data.Dataset, model: tf.keras.Model, metrics: L
     """
     for metric in metrics:
         metric.reset_states()
+
+    print("Evaluating metrics... this may take a while.")
 
     for data in dataset:
         for metric in metrics:

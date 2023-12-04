@@ -6,9 +6,19 @@ from typing import Dict, List, Tuple
 
 import pandas as pd
 
+from deepproteo.banner import print_banner
+
 
 def parse_args():
     """Parse command line arguments."""
+
+    print_banner()
+
+    print("Welcome to DeepProteo!")
+    print(
+        "You are running dptokenize, the command line "
+        "interface for generating a protein tokenization. \n"
+    )
 
     parser = argparse.ArgumentParser(
         prog="dptokenize", description="Generatate token configuration for protein sequences."
@@ -59,7 +69,7 @@ def tokenize():
         print(config)
 
 
-def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.DataFrame, pd.DataFrame]:
+def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.Series, pd.Series]:
     """Read data from files.
 
     Args:

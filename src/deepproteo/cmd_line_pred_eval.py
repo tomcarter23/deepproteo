@@ -7,10 +7,18 @@ import tensorflow as tf
 import yaml
 
 from deepproteo import api, schema
+from deepproteo.banner import print_banner
 
 
 def parse_args():
     """Parse command line arguments."""
+
+    print_banner()
+
+    print("Welcome to DeepProteo!")
+    print(
+        "You are running dppredict, the command line interface for making predictions and evaluating a model. \n"
+    )
 
     default_config = schema.PredictEvaluateConfig()
 

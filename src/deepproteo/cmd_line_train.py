@@ -8,10 +8,16 @@ from typing import Any, Dict, Optional
 import yaml
 
 from deepproteo import api, schema
+from deepproteo.banner import print_banner
 
 
 def parse_args():
     """Parse command line arguments."""
+
+    print_banner()
+
+    print("Welcome to DeepProteo!")
+    print("You are running dptrain, the command line interface for training a model. \n")
 
     default_config = schema.ProteinModelConfig()
 
