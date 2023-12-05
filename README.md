@@ -42,6 +42,31 @@ dptokenize [options] <data> <split>
 | `--out-file`         | The path to the output file to store the configuration in `JSON` format. |
 | `--vocab-exclude` | A list of tokens to exclude from the vocabulary in the format `A,B,C`. |
 
+
+### dptrain
+
+The `dptrain` command is used to train a `ProteinModel` model using a tokenized dataset. The command takes two arguments, the path to the tokenized dataset, and the split to use (`train` or `test` for example). The command also takes a number of optional arguments that can be used to control the training process. The command outputs a trained model to the current working directory with the same name as the input file but with the extension `.model`.
+
+```shell
+dptrain [options] <tokenization-config> <model-config>
+```
+
+#### Options
+
+| Option                 | Description                                                                                                                                        |
+|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-g\--generate-config` | Flag to generate the default model config.                                                                                                         |
+| `-o\--out-name`        | The name of the directory to save the trained model, and the corresponding configuration files. By default the current date and time will be used. |
+| `-e\--epochs`          | The number of epochs to train the model for.                                                                                                       |
+| `-bs\--batch-size`     | The batch size to use during training.                                                                                                             |
+| `-v\--verbosity`       | The verbosity level to use during training.                                                                                                        |
+
+### predict
+
+The `predict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes two arguments, the path to the trained model, and the path to the protein sequence to predict. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
+
+```shell
+
 ## Installation
 
 ## Dependencies
