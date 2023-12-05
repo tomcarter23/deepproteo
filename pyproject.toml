@@ -24,7 +24,7 @@ dependencies = [
   "tensorboard",
   "tensorflow>=2.14; platform_machine!='arm64' and platform_system!='Darwin'",
   "tensorflow-macos>=2.14; platform_machine=='arm64' and platform_system=='Darwin'",
-  "pydantic",
+  "pydantic<2",
   "pyyaml",
   "ray[tune]",
 ]
