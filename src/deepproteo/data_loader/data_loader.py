@@ -79,9 +79,13 @@ class DataLoader:
                     self.fam2label.get(labels.iloc[index], self.fam2label["<unk>"])
                 ]
 
+                print({"sequence": seq, "target": label, "sample_weight": sample_weight})
+
                 yield {"sequence": seq, "target": label, "sample_weight": sample_weight}
 
             else:
+                print({"sequence": seq, "target": label})
+
                 yield {"sequence": seq, "target": label}
 
     def get_tf_dataset(self) -> tf.data.Dataset:
