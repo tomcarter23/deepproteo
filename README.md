@@ -45,7 +45,7 @@ dptokenize [options] <data> <split>
 
 ### dptrain
 
-The `dptrain` command is used to train a `ProteinModel` model using a tokenized dataset. The command takes two arguments, the path to the tokenized dataset, and the split to use (`train` or `test` for example). The command also takes a number of optional arguments that can be used to control the training process. The command outputs a trained model to the current working directory with the same name as the input file but with the extension `.model`.
+The `dptrain` command is used to train a `ProteinModel`. The command takes two arguments, the tokenization config, and the model `YAML` config. The command also takes a number of optional arguments that can be used to control the training process. The command outputs a trained model and associated configuration files to the specified directory, the training of the model is also monitored by `Tensorboard` and the logs are saved to a directory with the same name.
 
 ```shell
 dptrain [options] <tokenization-config> <model-config>
