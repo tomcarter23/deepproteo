@@ -48,6 +48,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
         Overriding allows us to use the x and y features to be extracted from the tf.data.Dataset.
         """
 
+        print(f"train_step data: {data}")
+
         x = data[self.input_name]
         y = data[self.output_name]
 
