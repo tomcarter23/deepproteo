@@ -72,6 +72,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
     def test_step(self, data):
         # Unpack the data
         x, y = data[self.input_name], data[self.output_name]
+
+        print(f"test_step data: {data}")
         # Compute predictions
         y_pred = self(x, training=False)
         # Updates the metrics tracking the loss
