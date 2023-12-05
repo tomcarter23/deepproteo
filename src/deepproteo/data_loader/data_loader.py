@@ -70,7 +70,11 @@ class DataLoader:
 
         for index in range(len(data)):
             # Get sequence and label
+
             seq = self.preprocess_seq(data.iloc[index])
+
+            if seq.shape[1] > 22:
+                print(data.iloc[index])
 
             label = self.preprocess_label(labels.iloc[index])
 
