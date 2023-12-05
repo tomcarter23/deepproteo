@@ -83,12 +83,9 @@ class DataLoader:
                     self.fam2label.get(labels.iloc[index], self.fam2label["<unk>"])
                 ]
 
-                print({"sequence": seq, "target": label, "sample_weight": sample_weight})
-
                 yield {"sequence": seq, "target": label, "sample_weight": sample_weight}
 
             else:
-                print({"sequence": seq, "target": label})
 
                 yield {"sequence": seq, "target": label}
 
@@ -146,8 +143,12 @@ class DataLoader:
         # Convert list into tensor
         seq = tf.convert_to_tensor(np.array(seq), dtype=tf.int32)
 
+        print(f"seq_tensor: {seq}")
+
         # One-hot encode
         one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
+
+        print(f"one_hot_seq: {one_hot_seq}")
 
         # Permute channel (one-hot) dim first,
         # don't use this for TF unless you switch to NHWC in the model
