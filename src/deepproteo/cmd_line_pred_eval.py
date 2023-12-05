@@ -107,8 +107,6 @@ def predict_evaluate():
     except (FileExistsError, PermissionError, NotADirectoryError, OSError):
         pass
 
-    print(config)
-
     # Predict and evaluate
     pred_eval_results = api.predict_evaluate(
         model=model,
