@@ -137,12 +137,12 @@ valid_data_loader:
 weight_classes: true
 ```
 
-### predict
+### dppredict
 
-The `predict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
+The `dppredict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
 
 ```shell
-predict [options] <tokenization-config> <prediction-config> <model>
+dppredict [options] <tokenization-config> <prediction-config> <model>
 ```
 
 #### Options
