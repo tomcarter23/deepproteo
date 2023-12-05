@@ -42,6 +42,41 @@ dptokenize [options] <data> <split>
 | `--out-file`         | The path to the output file to store the configuration in `JSON` format. |
 | `--vocab-exclude` | A list of tokens to exclude from the vocabulary in the format `A,B,C`. |
 
+
+### dptrain
+
+The `dptrain` command is used to train a `ProteinModel`. The command takes two arguments, the tokenization config, and the model `YAML` config. The command also takes a number of optional arguments that can be used to control the training process. The command outputs a trained model and associated configuration files to the specified directory, the training of the model is also monitored by `Tensorboard` and the logs are saved to a directory with the same name.
+
+```shell
+dptrain [options] <tokenization-config> <model-config>
+```
+
+#### Options
+
+| Option                 | Description                                                                                                                                        |
+|------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `-g\--generate-config` | Flag to generate the default model config.                                                                                                         |
+| `-o\--out-name`        | The name of the directory to save the trained model, and the corresponding configuration files. By default the current date and time will be used. |
+| `-e\--epochs`          | The number of epochs to train the model for.                                                                                                       |
+| `-bs\--batch-size`     | The batch size to use during training.                                                                                                             |
+| `-v\--verbosity`       | The verbosity level to use during training.                                                                                                        |
+
+### predict
+
+The `predict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
+
+```shell
+predict [options] <tokenization-config> <prediction-config> <model>
+```
+
+#### Options
+
+| Option              | Description                                                                                                                  |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `-o\--out-name`     | The name of the directory to save the predictions and evaluation metrics. By default the current date and time will be used. |
+| `-bs\--batch-size`  | The batch size to use during prediction.                                                                                     |
+| `-n\--num-samples`  | The number of samples from the associated dataset to use during prediction.                                                  |
+
 ## Installation
 
 ## Dependencies
