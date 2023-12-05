@@ -97,7 +97,6 @@ def predict_evaluate(
     model: keras.Model,
     config: PredictEvaluateConfig,
     tokenization_config: Dict[str, Any],
-    batch_size: int,
     output_path: str,
     num_samples: int = -1,
 ) -> Dict[str, Any]:
@@ -109,9 +108,7 @@ def predict_evaluate(
         predict and evaluate the model.
         tokenization_config (Dict[str, Any]): Configuration object that can be used
         to define the tokenization of the protein sequences.
-        batch_size (int, optional): The batch size to use for the evaluation.
         output_path (str): The path to save the predictions.
-        verbosity (int, optional): The verbosity level of the evaluation. Defaults to 2.
         num_samples (int, optional): The number of data to use for the evaluation.
         Defaults to -1 which will use the whole dataset.
     """
@@ -125,11 +122,11 @@ def predict_evaluate(
     tf_dataset_predict = (
         data_loader.get_tf_dataset()
         .take(num_samples)
-        .batch(batch_size)
+        .batch(config.batch_size)
         .prefetch(tf.data.experimental.AUTOTUNE)
     )
 
-    tf_dataset_evaluate = data_loader.get_tf_dataset().take(num_samples).batch(batch_size)
+    tf_dataset_evaluate = data_loader.get_tf_dataset().take(num_samples).batch(config.batch_size)
 
     print(f"Saving predictions to directory... {output_path}")
 

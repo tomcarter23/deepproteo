@@ -27,7 +27,7 @@ def parse_args():
     default_config = schema.PredictEvaluateConfig()
 
     parser = argparse.ArgumentParser(
-        prog="dppred", description="Predict and evaluate protein sequences."
+        prog="dppredict", description="Predict and evaluate protein sequences."
     )
     parser.add_argument(
         metavar="tokenization.json",
@@ -107,12 +107,13 @@ def predict_evaluate():
     except (FileExistsError, PermissionError, NotADirectoryError, OSError):
         pass
 
+    print(config)
+
     # Predict and evaluate
     pred_eval_results = api.predict_evaluate(
         model=model,
         config=config,
         tokenization_config=tokenization,
-        batch_size=config.batch_size,
         output_path=preds_and_eval_path,
         num_samples=args.n or -1,
     )

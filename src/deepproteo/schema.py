@@ -323,6 +323,24 @@ class RecallMetricConfig(pydantic.BaseModel):
         return keras.metrics.Recall(name=self.name, top_k=self.top_k)
 
 
+class CategoricalAccuracyMetricConfig(pydantic.BaseModel):
+    """Configuration object used when configuring the CategoricalAccuracyMetric.
+
+    Attributes:
+        name: Name of the metric.
+    """
+
+    name: str = pydantic.Field(default="categorical_accuracy", description="Name of the metric.")
+
+    class Config:  # pylint: disable=missing-class-docstring
+        """ensures that properties are validated on re-assignment."""
+
+        validate_assignment = True
+
+    def get_metric(self) -> keras.metrics.Metric:
+        return keras.metrics.CategoricalAccuracy(name=self.name)
+
+
 class MetricsConfig(pydantic.BaseModel):
     """Configuration object used when configuring the metrics.
 
@@ -333,6 +351,9 @@ class MetricsConfig(pydantic.BaseModel):
         recall: Configuration for the recall metric.
     """
 
+    categorical_accuracy: CategoricalAccuracyMetricConfig = pydantic.Field(
+        default_factory=CategoricalAccuracyMetricConfig
+    )
     roc_auc: RocAucMetricConfig = pydantic.Field(default_factory=RocAucMetricConfig)
     pr_auc: PrAucMetricConfig = pydantic.Field(default_factory=PrAucMetricConfig)
     precision: PrecisionMetricConfig = pydantic.Field(default_factory=PrecisionMetricConfig)
@@ -345,6 +366,7 @@ class MetricsConfig(pydantic.BaseModel):
 
     def get_metrics(self, num_labels: int) -> List[keras.metrics.Metric]:
         return [
+            self.categorical_accuracy.get_metric(),
             self.roc_auc.get_metric(num_labels=num_labels),
             self.pr_auc.get_metric(num_labels=num_labels),
             self.precision.get_metric(),
@@ -358,15 +380,16 @@ class PredictEvaluateConfig(pydantic.BaseModel):
     Attributes:
         data_loader: Configuration for the data loader.
         metrics: Configuration for the metrics.
+        batch_size: Batch size to use for prediction.
     """
 
+    batch_size: int = pydantic.Field(default=10000, description="Batch size to use for prediction.")
     metrics: MetricsConfig = pydantic.Field(default_factory=MetricsConfig)
     data_loader: DataLoaderConfig = pydantic.Field(
         default_factory=lambda: DataLoaderConfig(
             data_path=f"{PROJECT_ROOT}/../random_split", split="test"
         )
     )
-    batch_size: int = pydantic.Field(default=1024, description="Batch size to use for prediction.")
 
     class Config:  # pylint: disable=missing-class-docstring
         """ensures that properties are validated on re-assignment."""
