@@ -25,14 +25,14 @@ def parse_args():
     )
     parser.add_argument("data", metavar="data", type=pathlib.Path, help="The path to the data.")
     parser.add_argument(
-        "--split", metavar="split", type=pathlib.Path, help="The split to use for the data."
+        "split", metavar="split", type=pathlib.Path, help="The split to use for the data."
     )
     parser.add_argument(
         "--vocab-exclude", metavar="vocab_exclude", type=list, help="List of the vocab to exclude."
     )
     parser.add_argument(
         "-o",
-        "--out-model",
+        "--out-file",
         metavar="out_file",
         dest="out_file",
         type=pathlib.Path,
