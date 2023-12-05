@@ -63,9 +63,19 @@ dptrain [options] <tokenization-config> <model-config>
 
 ### predict
 
-The `predict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes two arguments, the path to the trained model, and the path to the protein sequence to predict. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
+The `predict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
 
 ```shell
+predict [options] <tokenization-config> <prediction-config> <model>
+```
+
+#### Options
+
+| Option              | Description                                                                                                                  |
+|---------------------|------------------------------------------------------------------------------------------------------------------------------|
+| `-o\--out-name`     | The name of the directory to save the predictions and evaluation metrics. By default the current date and time will be used. |
+| `-bs\--batch-size`  | The batch size to use during prediction.                                                                                     |
+| `-n\--num-samples`  | The number of samples from the associated dataset to use during prediction.                                                  |
 
 ## Installation
 
