@@ -73,9 +73,6 @@ class DataLoader:
 
             seq = self.preprocess_seq(data.iloc[index])
 
-            if seq.shape[1] > 22:
-                print(data.iloc[index])
-
             label = self.preprocess_label(labels.iloc[index])
 
             if self.load_class_weight:
@@ -83,12 +80,9 @@ class DataLoader:
                     self.fam2label.get(labels.iloc[index], self.fam2label["<unk>"])
                 ]
 
-                print({"sequence": seq, "target": label, "sample_weight": sample_weight})
-
                 yield {"sequence": seq, "target": label, "sample_weight": sample_weight}
 
             else:
-                print({"sequence": seq, "target": label})
 
                 yield {"sequence": seq, "target": label}
 
@@ -147,7 +141,9 @@ class DataLoader:
         seq = tf.convert_to_tensor(np.array(seq), dtype=tf.int32)
 
         # One-hot encode
-        one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
+        # one_hot has erroneous behaviour on GPU (TF bug)
+        with tf.device("/cpu:0"):
+            one_hot_seq = tf.one_hot(seq, depth=len(self.word2id))
 
         # Permute channel (one-hot) dim first,
         # don't use this for TF unless you switch to NHWC in the model
@@ -169,7 +165,9 @@ class DataLoader:
 
         label_tf = tf.convert_to_tensor(np.array(label_int), dtype=tf.int32)
 
-        one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
+        # one_hot has erroneous behaviour on GPU (TF bug)
+        with tf.device("/cpu:0"):
+            one_hot_label = tf.one_hot(label_tf, depth=len(self.fam2label))
 
         return one_hot_label
 

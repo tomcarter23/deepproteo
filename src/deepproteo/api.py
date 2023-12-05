@@ -37,19 +37,20 @@ def train(
         fam2label=tokenization_config["fam2label"],
         **config.valid_data_loader.get_kwargs(),
     )
-
-    tf_dataset = (
-        data_loader_train.get_tf_dataset()
-        .shuffle(config.train.shuffle_buffer_size)
-        .repeat()
-        .batch(config.train.batch_size)
-        .prefetch(tf.data.experimental.AUTOTUNE)
-    )
-    tf_dataset_valid = (
-        data_loader_valid.get_tf_dataset()
-        .batch(config.train.batch_size)
-        .prefetch(tf.data.experimental.AUTOTUNE)
-    )
+    
+    with tf.device("/cpu:0"):
+        tf_dataset = (
+            data_loader_train.get_tf_dataset()
+            .shuffle(config.train.shuffle_buffer_size)
+            .repeat()
+            .batch(config.train.batch_size)
+            .prefetch(tf.data.experimental.AUTOTUNE)
+        )
+        tf_dataset_valid = (
+            data_loader_valid.get_tf_dataset()
+            .batch(config.train.batch_size)
+            .prefetch(tf.data.experimental.AUTOTUNE)
+        )
 
     prot_model = config.get_model(
         input_data_shape=tf_dataset.element_spec[config.input_name].shape[1:],
