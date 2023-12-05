@@ -1,6 +1,6 @@
 """Module dedicated to the DataLoader class."""
 import os
-from typing import Dict, Generator, Tuple
+from typing import Dict, Generator, List, Tuple
 
 import numpy as np
 import pandas as pd
@@ -34,6 +34,9 @@ class DataLoader:
         self.data_path = data_path
         self.split = split
         self.load_class_weight = load_class_weight
+
+        self.id2word = {v: k for k, v in self.word2id.items()}
+        self.label2fam = {v: k for k, v in self.fam2label.items()}
 
     @staticmethod
     def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.Series, pd.Series]:
@@ -171,6 +174,40 @@ class DataLoader:
 
         return one_hot_label
 
+    def inverse_process_labels(self, labels: tf.Tensor) -> list[str]:
+        """Inverse preprocess label.
+
+        Args:
+            labels: Labels to preprocess.
+
+        Returns:
+            str: Inverse preprocessed label.
+        """
+
+        labels = tf.argmax(labels, axis=1).numpy()
+
+        return [self.label2fam[label] for label in labels]
+
+    def inverse_process_sequences(self, sequences: tf.Tensor) -> list[str]:
+        """Inverse preprocess sequences.
+
+        Args:
+            sequences: Sequences to preprocess.
+
+        Returns:
+            List[str]: Inverse preprocessed sequences.
+        """
+
+        sequences = tf.argmax(sequences, axis=2).numpy()
+
+        seqs = []
+        for seq in sequences:
+            seqs.append(
+                "".join([self.id2word[word] for word in seq if word != self.word2id["<pad>"]])
+            )
+
+        return seqs
+
     def get_class_weights(self, labels: pd.Series) -> Dict[int, float]:
         """Compute class weights as inverse of class frequencies.
 
@@ -189,3 +226,28 @@ class DataLoader:
             class_weights[0] = 1.0
 
         return dict(sorted(class_weights.items()))
+
+    def to_original_format(
+        self, original: Dict[str, tf.Tensor], predictions: Dict[str, tf.Tensor]
+    ) -> Dict[str, List[str]]:
+        """Convert input data and predictions to original format.
+
+        Args:
+            original: Original data.
+            predictions: Predictions.
+
+        Returns:
+            Dict. Original data and predictions in original format.
+        """
+
+        inverse_sequence = self.inverse_process_sequences(original["sequence"])
+
+        inverse_target = self.inverse_process_labels(original["target"])
+
+        inverse_predictions = self.inverse_process_labels(predictions["target"])
+
+        return {
+            "sequence": inverse_sequence,
+            "target": inverse_target,
+            "prediction": inverse_predictions,
+        }

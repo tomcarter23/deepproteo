@@ -1,5 +1,7 @@
+import os
 from typing import Any, Dict, List
 
+import pandas as pd
 import tensorflow as tf
 from tensorflow import keras
 
@@ -37,7 +39,7 @@ def train(
         fam2label=tokenization_config["fam2label"],
         **config.valid_data_loader.get_kwargs(),
     )
-    
+
     with tf.device("/cpu:0"):
         tf_dataset = (
             data_loader_train.get_tf_dataset()
@@ -96,7 +98,7 @@ def predict_evaluate(
     config: PredictEvaluateConfig,
     tokenization_config: Dict[str, Any],
     batch_size: int,
-    verbosity: int = 2,
+    output_path: str,
     num_samples: int = -1,
 ) -> Dict[str, Any]:
     """Predict and evaluate the model on the given data_loader.
@@ -108,6 +110,7 @@ def predict_evaluate(
         tokenization_config (Dict[str, Any]): Configuration object that can be used
         to define the tokenization of the protein sequences.
         batch_size (int, optional): The batch size to use for the evaluation.
+        output_path (str): The path to save the predictions.
         verbosity (int, optional): The verbosity level of the evaluation. Defaults to 2.
         num_samples (int, optional): The number of data to use for the evaluation.
         Defaults to -1 which will use the whole dataset.
@@ -128,11 +131,20 @@ def predict_evaluate(
 
     tf_dataset_evaluate = data_loader.get_tf_dataset().take(num_samples).batch(batch_size)
 
+    print(f"Saving predictions to directory... {output_path}")
+
     # Predict model
-    predictions = model.predict(
-        tf_dataset_predict,
-        verbose=verbosity,
-    )
+    for batch_num, data in enumerate(tf_dataset_predict):
+        preds = model.predict(
+            data,
+            verbose=0,
+        )
+
+        to_csv(
+            data=data_loader.to_original_format(original=data, predictions=preds),
+            cur_batch=batch_num,
+            output_path=output_path,
+        )
 
     # Evaluate model
     metrics = model.metrics + config.metrics.get_metrics(
@@ -141,19 +153,10 @@ def predict_evaluate(
 
     eval_metrics = evaluate_metrics(tf_dataset_evaluate, model, metrics)
 
-    eval_metrics = {name: metric.numpy() for name, metric in eval_metrics.items()}
-
-    # Convert predictions to class labels
-    predictions = tf.argmax(predictions[model.output_name], axis=1).numpy()
-
-    label2fam = {v: k for k, v in tokenization_config["fam2label"].items()}
-
-    # Convert class labels to family names
-    predictions = [label2fam[p] for p in predictions]
+    eval_metrics = {name: str(metric.numpy()) for name, metric in eval_metrics.items()}
 
     return {
         "eval_metrics": eval_metrics,
-        "predictions": predictions,
     }
 
 
@@ -174,7 +177,7 @@ def evaluate_metrics(
     for metric in metrics:
         metric.reset_states()
 
-    print("Evaluating metrics... this may take a while.")
+    print("\nEvaluating metrics... this can take a while.")
 
     for data in dataset:
         for metric in metrics:
@@ -184,3 +187,22 @@ def evaluate_metrics(
             )
 
     return {metric.name: metric.result() for metric in metrics}
+
+
+def to_csv(data: Dict[str, List[str]], cur_batch: int, output_path: str) -> None:
+    """Write data to CSV file.
+
+    Args:
+        data: Data to write.
+        cur_batch: Current batch.
+        output_path: Path to write the data to.
+    """
+
+    file_name = f"preds_{cur_batch:06d}.csv"
+
+    print(f"Writing... {file_name}")
+
+    pd.DataFrame(data).to_csv(
+        os.path.join(output_path, file_name),
+        index=False,
+    )
