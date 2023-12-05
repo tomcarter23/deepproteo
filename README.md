@@ -3,9 +3,44 @@
 ## DeepProteo
 
 DeepProteo is a modular framework for training neural network models to predict protein families.
-The module is designed around the [PFam](https://en.wikipedia.org/wiki/Pfam) database.
+The framework is designed to be modular and extensible, allowing users to easily add new models, 
+train them, and evaluate their performance. All of these features are available through a command
+line interface (CLI) and a Python API allowing users to easily integrate DeepProteo into their
+existing workflows. 
+
+The module is designed around the [PFam](https://en.wikipedia.org/wiki/Pfam) database of protein 
+families that is experimental biologists researching specific proteins. Models trained using DeepProteo
+can be used to predict the family of a protein based on its amino acid sequence.
 
 ## Usage
+
+DeepProteo provides three main commands when used through the CLI: `dptokenize`, `dptrain`, `predict`. 
+
+* `dptokenize` is used to generate a tokenization configuration of protein sequences that
+* `dptrain` is used to train a `ProteinModel` model using a tokenized dataset.
+* `predict` is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality.
+
+A number of optional arguments are available for each command to allow users customization. However more advanced
+customization can be achieved by using `YAML` configuration.
+
+### dptokenize
+
+The `dptokenize` command is used to generate a tokenization configuration of protein sequences that
+is used by the model. The command takes two arguments, the path to the file containing the
+protein sequences, and the split to use (`train` or `test` for example). The command also takes a number of optional arguments that can be used to control
+the tokenization process. The command outputs a tokenized dataset to the current working directory
+with the same name as the input file but with the extension `.tokenized`.
+
+```shell
+dptokenize [options] <data> <split>
+```
+
+#### Options
+
+| Option            | Description                                                            |
+|-------------------|------------------------------------------------------------------------|
+| `--out-file`         | The path to the output file to store the configuration in `JSON` format. |
+| `--vocab-exclude` | A list of tokens to exclude from the vocabulary in the format `A,B,C`. |
 
 ## Installation
 
