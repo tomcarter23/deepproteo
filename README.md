@@ -12,7 +12,43 @@ The module is designed around the [PFam](https://en.wikipedia.org/wiki/Pfam) dat
 families that is experimental biologists researching specific proteins. Models trained using DeepProteo
 can be used to predict the family of a protein based on its amino acid sequence.
 
-## Usage
+## Installation
+
+DeepProteo can be installed by first cloning the repository and then installing the package using `pip`. 
+It is recommended that you use a `pyenv` virtual environment to install the package.
+
+```shell
+git clone ****   <--- add link if shared
+cd deepproteo
+python -m venv venv
+source venv/bin/activate
+pip install -e .
+```
+
+To contribute to the development of DeepProteo, you can install the package in editable mode with the
+development and test dependencies.
+
+```shell
+pip install -e ".[dev,test]"
+```
+
+### Docker
+
+DeepProteo can also be run using Docker. To build the Docker image, run the following command from the root of the repository.
+
+```shell
+docker build -t deepproteo-image .
+```
+
+To run the Docker image, run the following command.
+
+```shell
+docker run -i -t deepproteo-image /bin/bash
+```
+This will start a bash shell in the Docker container. You can then run the DeepProteo CLI commands as described below.
+
+
+## CLI Usage
 
 DeepProteo provides three main commands when used through the CLI: `dptokenize`, `dptrain`, `predict`. 
 
@@ -77,7 +113,6 @@ predict [options] <tokenization-config> <prediction-config> <model>
 | `-bs\--batch-size`  | The batch size to use during prediction.                                                                                     |
 | `-n\--num-samples`  | The number of samples from the associated dataset to use during prediction.                                                  |
 
-## Installation
 
 ## Dependencies
 
