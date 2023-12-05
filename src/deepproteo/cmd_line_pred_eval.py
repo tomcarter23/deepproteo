@@ -1,6 +1,9 @@
 import argparse
+import datetime
 import json
+import os
 import pathlib
+import pprint
 from typing import Any, Dict, Optional
 
 import tensorflow as tf
@@ -17,7 +20,8 @@ def parse_args():
 
     print("Welcome to DeepProteo!")
     print(
-        "You are running dppredict, the command line interface for making predictions and evaluating a model. \n"
+        "You are running dppredict, the command line interface for"
+        " making predictions and evaluating a model. \n"
     )
 
     default_config = schema.PredictEvaluateConfig()
@@ -69,14 +73,6 @@ def parse_args():
         help=f"The batch size to use for the evaluation. (default: {default_config.batch_size})",
     )
     parser.add_argument(
-        "-v",
-        "--verbose",
-        metavar="verbose",
-        dest="v",
-        type=int,
-        help="Verbosity level. (default: 2)",
-    )
-    parser.add_argument(
         "-n",
         "--num-samples",
         metavar="num_samples",
@@ -102,17 +98,32 @@ def predict_evaluate():
 
     model = tf.keras.models.load_model(args.model, compile=False)
 
+    output_name = args.out_name or datetime.datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+
+    preds_and_eval_path = pathlib.Path("preds_and_eval") / output_name
+
+    try:
+        os.makedirs(preds_and_eval_path)
+    except (FileExistsError, PermissionError, NotADirectoryError, OSError):
+        pass
+
     # Predict and evaluate
     pred_eval_results = api.predict_evaluate(
         model=model,
         config=config,
         tokenization_config=tokenization,
         batch_size=config.batch_size,
-        verbosity=args.v or 2,
+        output_path=preds_and_eval_path,
         num_samples=args.n or -1,
     )
 
-    print(pred_eval_results["eval_metrics"])
+    eval_metrics = pred_eval_results["eval_metrics"]
+    pprint.pprint(eval_metrics)
+
+    print(f"\nSaving evaluation metrics to directory... {preds_and_eval_path}")
+
+    with open(preds_and_eval_path / "eval_metrics.json", "w", encoding="utf-8") as file:
+        json.dump(eval_metrics, file, indent=4)
 
 
 def get_config(args) -> schema.PredictEvaluateConfig:
@@ -126,7 +137,7 @@ def get_config(args) -> schema.PredictEvaluateConfig:
     config = load_and_validate_config(d)
 
     if args.bs is not None:
-        config.train.batch_size = args.bs
+        config.batch_size = args.bs
 
     return config
 
