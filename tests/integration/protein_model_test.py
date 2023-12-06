@@ -52,7 +52,7 @@ def test_prot_cnn_can_be_trained_on_simple_input():
     history = protmodel.fit(tf_dataset, epochs=1, verbose=0)
 
 
-    input_for_prediction = tf.constant(
+    input_for_prediction = {"sequence": tf.constant(
         [
             [
                 [0, 0, 1, 0, 0],
@@ -67,7 +67,7 @@ def test_prot_cnn_can_be_trained_on_simple_input():
                 [0, 0, 1, 0, 0],
             ]
         ]
-    )
+    )}
 
     # Predict
     y_pred = protmodel.predict(input_for_prediction, verbose=0)
@@ -130,7 +130,7 @@ def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
 
     os.remove("test_model.tmp.keras")
 
-    input_for_prediction = tf.constant(
+    input_for_prediction = {"sequence": tf.constant(
         [
             [
                 [0, 0, 1, 0, 0],
@@ -145,7 +145,7 @@ def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
                 [0, 0, 1, 0, 0],
             ]
         ]
-    )
+    )}
 
     # Predict
     y_pred = protmodel_loaded.predict(input_for_prediction, verbose=0)
