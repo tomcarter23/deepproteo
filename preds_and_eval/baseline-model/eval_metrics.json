@@ -1,0 +1,7 @@
+{
+    "categorical_accuracy": "0.9709046",
+    "roc_auc": "0.7177505",
+    "precision_recall_auc": "0.6983547",
+    "precision": "0.09871999",
+    "recall": "0.9871999"
+}
