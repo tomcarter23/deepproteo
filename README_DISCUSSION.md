@@ -20,6 +20,12 @@ Here, dependencies are specified, along with the project name and version. Three
 - A number of other checks for code formatting. 
 
 
+## Documentation
+
+The code is written with documentation in mind. All functions and classes are documented using docstrings. This makes it easy to generate documentation using tools like Sphinx.
+The `README.md` provides a high level overview of how to use the project, including the CLI tools and API. 
+The documentation could be improved by adding dedicated turotials on how to use different features such as adding a custom model etc.
+
 ## Switching to Tensorflow
 
 The original implementation of the model was done in PyTorch. However, I decided to reimplement the model in Tensorflow for a few reasons:
@@ -40,7 +46,7 @@ The software is designed to be modular and extensible. Each module is independen
 The main components of the software are:
 
 - `layers/`: Contains the model architecture. The model architecture is composed of a series of layers, each of which is implemented as a `tf.keras.layers.Layer` subclass. The `ProtCNN` contains multiple `ResidualBlock` layers, which are composed of multiple `Conv1D` layers.  
-- `data_loader/`: Contains the data loading and preprocessing code. The data is loaded using `tf.data.Dataset` objects which are efficient at shuffling, batching and prefetching data.
+- `data_loader/`: Contains the data loading and preprocessing code. The data is loaded using `tf.data.Dataset` objects which are efficient at shuffling, batching and prefetching data. The data loader included is designed around the dataset provided. However, to enable the use of a dataset in a different format another `DataLoader` class could be created.
 - `model/`: Contains the `ProteinModel` class which is responsible for handling the inputs and outputs of the model, along with the train, test and evaluation loops.
 - `utils.py`: Contains utility functions for the software.
 - `api.py`: Contains the `train` and `predict_evaluate` functions which are used to train and evaluate the model. The api allows for the user to integration `DeepProteo` into their own codebase. The api is also used by the CLI tool to train and evaluate models.
