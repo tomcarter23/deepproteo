@@ -23,9 +23,7 @@ def test_data_loader_yields_one_element_of_train_data():
         split="partition1",
     )
 
-    tf_dataset = (
-        data_loader.get_tf_dataset().batch(1)
-    )
+    tf_dataset = data_loader.get_tf_dataset().batch(1)
 
     first_element = next(iter(tf_dataset))
 
@@ -47,9 +45,7 @@ def test_data_loader_yields_one_element_of_train_data_and_trains_protein_model()
         split="partition1",
     )
 
-    tf_dataset = (
-        data_loader.get_tf_dataset().batch(1)
-    )
+    tf_dataset = data_loader.get_tf_dataset().batch(1)
 
     model = ProtCNN(
         num_classes=len(fam2label),

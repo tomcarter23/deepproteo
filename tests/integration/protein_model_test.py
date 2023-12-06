@@ -29,15 +29,13 @@ def test_prot_cnn_can_be_trained_on_simple_input():
         split="partition1",
     )
 
-    tf_dataset = (
-        data_loader.get_tf_dataset().batch(1)
-    )
+    tf_dataset = data_loader.get_tf_dataset().batch(1)
 
     model = ProtCNN(
         num_classes=num_classes,
         conv_out_channels=8,
         res_kernel_size=3,
-        max_pool_size = 3,
+        max_pool_size=3,
     )
 
     # Build model
@@ -51,23 +49,24 @@ def test_prot_cnn_can_be_trained_on_simple_input():
     # Train model
     history = protmodel.fit(tf_dataset, epochs=1, verbose=0)
 
-
-    input_for_prediction = tf.constant(
-        [
+    input_for_prediction = {
+        "sequence": tf.constant(
             [
-                [0, 0, 1, 0, 0],
-                [0, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [0, 0, 0, 1, 0],
-                [0, 0, 0, 0, 0],
-                [0, 0, 0, 0, 1],
-                [0, 0, 1, 0, 0],
+                [
+                    [0, 0, 1, 0, 0],
+                    [0, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [0, 0, 0, 1, 0],
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 1],
+                    [0, 0, 1, 0, 0],
+                ]
             ]
-        ]
-    )
+        )
+    }
 
     # Predict
     y_pred = protmodel.predict(input_for_prediction, verbose=0)
@@ -100,9 +99,7 @@ def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
         split="partition1",
     )
 
-    tf_dataset = (
-        data_loader.get_tf_dataset().batch(1)
-    )
+    tf_dataset = data_loader.get_tf_dataset().batch(1)
 
     model = ProtCNN(
         num_classes=num_classes,
@@ -130,22 +127,24 @@ def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
 
     os.remove("test_model.tmp.keras")
 
-    input_for_prediction = tf.constant(
-        [
+    input_for_prediction = {
+        "sequence": tf.constant(
             [
-                [0, 0, 1, 0, 0],
-                [0, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [1, 0, 0, 0, 0],
-                [0, 0, 0, 1, 0],
-                [0, 0, 0, 0, 0],
-                [0, 0, 0, 0, 1],
-                [0, 0, 1, 0, 0],
+                [
+                    [0, 0, 1, 0, 0],
+                    [0, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [1, 0, 0, 0, 0],
+                    [0, 0, 0, 1, 0],
+                    [0, 0, 0, 0, 0],
+                    [0, 0, 0, 0, 1],
+                    [0, 0, 1, 0, 0],
+                ]
             ]
-        ]
-    )
+        )
+    }
 
     # Predict
     y_pred = protmodel_loaded.predict(input_for_prediction, verbose=0)
