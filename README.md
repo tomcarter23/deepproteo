@@ -205,14 +205,14 @@ class MyCustomMetric(BaseModel):
 ### ProteinModel
 
 The `ProteinModel` class is the main class provided by the API. The class is used to define any models that are used to predict protein families.
-This allows the user to easily define their own model architectures and use them with the DeepProteo API. The class is a subclass of `keras.Model` and therefore any model defined using the `keras` API can be used with DeepProteo.
+This allows the user to easily define their own model architectures and use them with the DeepProteo API. The class is a subclass of `keras.Model` and therefore any set of layers defined using the `keras.layers.Layer` API can be used with DeepProteo.
 The following code snippet shows how to define a `ProteinModel` containing a custom model architecture.
 
 ```python
 import tensorflow as tf
 from deepproteo.model import ProteinModel
 
-class MyCustomModel(tf.keras.Model):
+class MyCustomModel(tf.keras.layer.Layer):
     def __init__(self, num_classes, **kwargs):
         super().__init__(**kwargs)
         self.dense = tf.keras.layers.Dense(num_classes, activation="softmax")
@@ -229,9 +229,9 @@ my_protein_model = ProteinModel(
 )
 ```
 
-The custom model can then be trained using the `fit` method of the `ProteinModel` class or using the `dptrain` CLI command and adjusting the model config accordingly.
+The custom model can then be trained using the `train` method of the `api` or using the `dptrain` CLI command and adjusting the model config accordingly.
 
-### train
+### Train
 
 The DeepProteo API also provides a `train` function that can be used to train a `ProteinModel` using a tokenized dataset. The function takes a `ProteinModel` instance, a tokenized dataset, and a number of optional arguments that can be used to control the training process. The function outputs a trained model and associated configuration files to the specified directory, the training of the model is also monitored by `Tensorboard` and the logs are saved to a directory with the same name.
 
@@ -246,7 +246,7 @@ train(
 )
 ```
 
-## predict_evaluate
+## Predict and Evaluate
 
 The DeepProteo API also provides a `predict_evaluate` function that can be used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The function takes a `ProteinModel` instance, a tokenized dataset, and a number of optional arguments that can be used to control the prediction process. The function outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
 The following code snippet shows how to use the `predict_evaluate` function inside your own Python code.
