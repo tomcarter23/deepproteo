@@ -54,7 +54,7 @@ The software is tested using the `pytest` library. The tests can be found in the
 - `unit`: Contains unit tests for the individual components of the software. These tests are placed alongsize the components they are testing. For example, the `layers/` directory contains unit tests for the layers in the `layers/` directory.
 - `integration`: Contains integration tests for the software. These tests are placed in the `tests/` directory. These tests test the software as a whole, and are used to ensure that the software is working as expected and components are interacting correctly.
 
-## Choosing Hyperparameters
+## Exposing Hyperparameters
 
 Training an optimal machine learning model often revolves around choosing the correct hyperparameters. The following lists the hyperparameters that were either chosen or exposed to the user through the model `schema`.
 Some of these hyperparameters were tuned in the hyperparameter tuning process, while others were chosen based on previous experience.
@@ -136,3 +136,4 @@ There are a number of areas that could be worked on to improve the `DeepProte` p
 - More hyperparameters could be exposed to the user through the `schema` allowing for more control over the model architecture.
 - If the package were to be hosted, shared, and controbuted to by different users then it would be worthwhile setting up a CI/CD pipeline to ensure that the package is always in a working state. This could be done using `GitHub Actions`. Aspects that I would set up include linting, unit tests, and integration tests, nightly builds, and automatic deployment.
 - Automatic monitoring of production models could be setup. Results could be logged to a database and visualized using a dashboard. This would allow for easy monitoring of the model performance and ensure that models do not regress over time.
+- A more in depth documentation could be created laying out the API and how to use the package. This could be done using `Sphinx` and `ReadTheDocs`.
