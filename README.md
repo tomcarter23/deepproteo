@@ -102,7 +102,7 @@ dptrain [options] <tokenization-config> <model-config>
 | `-bs\--batch-size`     | The batch size to use during training.                                                                                                             |
 | `-v\--verbosity`       | The verbosity level to use during training.                                                                                                        |
 
-The model config is a `YAML` file that completely defines the `ProteinModel` and how to train it. Adjusting the config allows fine grained and easy control over the train stage. The following is an example of a model config.
+The model config is a `YAML` file that completely defines the `ProteinModel` and how to train it. Adjusting the config allows fine grained and easy control over the train stage. The following is an example of a model config that completely defines teh `baseline-model`, it can be found in `default-model-config.yaml`.
 
 ```yaml
 input_name: sequence
@@ -156,15 +156,17 @@ dppredict [options] <tokenization-config> <prediction-config> <model>
 | `-n\--num-samples`  | The number of samples from the associated dataset to use during prediction.                                                  |
 
 
-The prediction config is a `YAML` file that completely defines the prediction and evaluation process. Adjusting the config allows fine grained and easy control over the predict and evaluate stage. The following is an example of a prediction config.
+The prediction config is a `YAML` file that completely defines the prediction and evaluation process. Adjusting the config allows fine grained and easy control over the predict and evaluate stage. The following is an example of a prediction config which can be found in `default-pred-eval-config.yaml`.
 
 ```yaml
-batch_size: 1024
+batch_size: 10000
 data_loader:
   data_path: /Users/tomcarter/instadeep/deepproteo/src/../random_split
   max_len: 120
   split: test
 metrics:
+  categorical_accuracy:
+    name: categorical_accuracy
   pr_auc:
     name: precision_recall_auc
     num_thresholds: 200
