@@ -200,12 +200,14 @@ class MyCustomMetric(BaseModel):
     name: str = Field(..., description="The name of the metric.")
     parameter_1: float = Field(..., description="The value of the metric.")
     parameter_2: Optional[float] = Field(None, description="The value of the metric.")
+
+my_custom_metric_config = MyCustomMetric()
 ```
 
 ### ProteinModel
 
 The `ProteinModel` class is the main class provided by the API. The class is used to define any models that are used to predict protein families.
-This allows the user to easily define their own model architectures and use them with the DeepProteo API. The class is a subclass of `keras.Model` and therefore any set of layers defined using the `keras.layers.Layer` API can be used with DeepProteo.
+This allows the user to easily define their own model architectures and use them with the DeepProteo API. The class is a subclass of `keras.Model` and therefore any set of layers defined using the `keras.layers.Layer` API can be used with the DeepProteo `ProteinModel`.
 The following code snippet shows how to define a `ProteinModel` containing a custom model architecture.
 
 ```python
@@ -254,7 +256,7 @@ The following code snippet shows how to use the `predict_evaluate` function insi
 ```python
 def predict_evaluate(
     model=my_protein_model,
-    config=PredictEvaluateConfig(custom_metric=[MyCustomMetric()]),
+    config=PredictEvaluateConfig(custom_metric=[my_custom_metric_config.get_metric()]),
     tokenization_config=tokenization,
     batch_size=64,
     output_path="output_dir",
