@@ -263,6 +263,53 @@ def predict_evaluate(
 )
 ```
 
+## Hyperparameter Tuning
+
+DeepProteo provides a jupyter notebook that can be used to tune the hyperparameters of a `ProteinModel`. The tuninig uses the `Ray Tune` library and the `Ax` hyperparameter optimization library to perform the optimization. 
+The notebook can be found in `hyperopt/deepproteo-hyperopt.py`. An example hyperparameter optimization has been pre-run in the notebook and the results can be found in `hyperopt/results.csv`.
+
+To perform a custom hyperparameter optimization the user can define a custom `train_evaluate` function that takes in the parameters to be optimized and creates a `ProteinModel` using these parameters. 
+The parameters to optimize are returned as a dictionary. The following code snippet shows an example of a `train_evaluate` function that can be used to optimize `batch_size` parameter.
+
+```python
+import json
+
+from deepproteo.api import train
+from deepproteo.schema import ProteinModelConfig, TrainConfig
+
+# load the tokenization config you want to use
+with open("../default-tokenization.json", "r", encoding="utf-8") as file:
+    tokenization_config = json.load(file)
+
+def train_evaluate(parameterization):
+
+    # setup model configuration based on parameterization
+    batch_size = parameterization.pop("batch_size")
+    train_config = TrainConfig(batch_size=batch_size)
+    model_config = ProteinModelConfig(
+        train_config=train_config,
+        )
+
+    trained_model = train(config=model_config, logs_dir="my_model", tokenization_config=tokenization_config)
+
+    # select final value of val_accuracy
+    validation_accuracy = trained_model.history.history['val_categorical_accuracy'][-1]
+    
+    return dict(
+        validation_accuracy=validation_accuracy,
+    )
+```
+
+The parameter space can then be defined and passed into the ray tune `tune.run` function along with the number of trials. The following code snippet shows how to define the parameter space as a list of dictionaries.
+
+
+```python
+parameterization = [{"name": "batch_size", "type": "choice", "values": [16, 32, 64, 128, 256, 512], "value_type": "int"}]
+```
+
+Any parameter of the `ProteinModel` that is exposed in the `ProteinModelConfig` can be easily optimized using this method.
+
+
 ## Dependencies
 
 Below are the minimum dependencies required to run the DeepProteo.
