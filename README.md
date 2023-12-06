@@ -1,5 +1,7 @@
 ![deepproteo-logo-removebg-preview.png](deepproteo-logo.png)
 
+[![Supported Python Versions](https://shields.io/badge/python-3.9%20|%203.10%20|%203.11-blue)]()
+[![Supported OS](https://shields.io/badge/platform-linux%20|%20macos%20(x64/arm)%20-%2387B)]()
 ## DeepProteo
 
 DeepProteo is a modular framework for training neural network models to predict protein families.
