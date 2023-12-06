@@ -42,9 +42,9 @@ test = [
 ]
 
 [project.scripts]
-dptokenize = "deepproteo.cmd_line_tokenize:tokenize"
-dptrain = "deepproteo.cmd_line_train:train"
-dppredict = "deepproteo.cmd_line_pred_eval:predict_evaluate"
+dptokenize = "deepproteo.cli.cmd_line_tokenize:tokenize"
+dptrain = "deepproteo.cli.cmd_line_train:train"
+dppredict = "deepproteo.cli.cmd_line_pred_eval:predict_evaluate"
 
 
 [tool.setuptools.packages.find]
