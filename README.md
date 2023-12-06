@@ -265,7 +265,7 @@ def predict_evaluate(
 
 ## Dependencies
 
-Below are the minimum dependencies required to run the SDK.
+Below are the minimum dependencies required to run the DeepProteo.
 
 | Package                                               | Version                              |
 |-------------------------------------------------------|--------------------------------------|
