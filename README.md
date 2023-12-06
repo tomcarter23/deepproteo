@@ -319,7 +319,7 @@ Any parameter of the `ProteinModel` that is exposed in the `ProteinModelConfig` 
 
 ## Dependencies
 
-Below are the minimum dependencies required to run the DeepProteo.
+Below are the minimum dependencies required to run DeepProteo. Dependencies without a version do not have a strict requirement.
 
 | Package                                               | Version                              |
 |-------------------------------------------------------|--------------------------------------|
