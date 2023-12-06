@@ -201,7 +201,6 @@ class MyCustomMetric(BaseModel):
     parameter_1: float = Field(..., description="The value of the metric.")
     parameter_2: Optional[float] = Field(None, description="The value of the metric.")
 
-my_custom_metric_config = MyCustomMetric()
 ```
 
 ### ProteinModel
@@ -256,7 +255,7 @@ The following code snippet shows how to use the `predict_evaluate` function insi
 ```python
 def predict_evaluate(
     model=my_protein_model,
-    config=PredictEvaluateConfig(custom_metric=[my_custom_metric_config.get_metric()]),
+    config=PredictEvaluateConfig(my_custom_metric=MyCustomMetric()),
     tokenization_config=tokenization,
     batch_size=64,
     output_path="output_dir",
