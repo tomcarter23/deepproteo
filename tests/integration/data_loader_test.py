@@ -1,4 +1,4 @@
-import tensorflow as tf
+import pandas as pd
 
 from deepproteo.model import ProteinModel
 from deepproteo.layer import ProtCNN
@@ -30,7 +30,7 @@ def test_data_loader_yields_one_element_of_train_data():
     first_element = next(iter(tf_dataset))
 
     assert first_element["sequence"].shape == (1, 10, 5)
-    assert first_element["target"].shape == (1,)
+    assert first_element["target"].shape == (1, 3)
 
 
 def test_data_loader_yields_one_element_of_train_data_and_trains_protein_model():
@@ -93,8 +93,8 @@ def test_data_loader__generate_data_yields_correct_data():
     first_element = next(iter(data))
 
     assert first_element["sequence"].shape == (10, 5)
-    assert first_element["target"].shape == ()
-    assert first_element["target"].numpy().tolist() == 0
+    assert first_element["target"].shape == (3,)
+    assert first_element["target"].numpy().tolist() == [1.0, 0.0, 0.0]
     assert first_element["sequence"].numpy().tolist() == [
         [0.0, 0.0, 1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0, 0.0, 0.0],
@@ -115,6 +115,8 @@ def test_data_loader_get_class_weights_gives_correct_weights():
     word2id = {"<pad>": 0, "<unk>": 1, "A": 2, "B": 3, "C": 4}
     fam2label = {"<unk>": 0, "PF01967.21": 1, "PF12746.7": 2}
 
+    labels = pd.Series(["PF01967.21", "PF12746.7", "PF01967.21", "PF12746.7", "PF01967.19"])
+
     data_loader = DataLoader(
         word2id=word2id,
         fam2label=fam2label,
@@ -123,6 +125,6 @@ def test_data_loader_get_class_weights_gives_correct_weights():
         split="partition1",
     )
 
-    class_weights = data_loader.get_class_weights()
+    class_weights = data_loader.get_class_weights(labels)
 
-    assert class_weights == {0: 1.0, 1: 1.0, 2: 1.0}
+    assert class_weights == {0: 1.0, 1: 0.5, 2: 0.5}
