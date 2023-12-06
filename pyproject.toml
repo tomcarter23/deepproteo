@@ -107,3 +107,11 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = "absl.logging"
 ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "hypothesis"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "hypothesis.strategies"
+ignore_missing_imports = true
