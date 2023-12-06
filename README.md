@@ -53,6 +53,13 @@ docker run -i -t deepproteo-image /bin/bash
 This will start a bash shell in the Docker container. You can then run the DeepProteo CLI commands as described below.
 
 
+## Input Data
+
+DeepProteo is primarily designed to be used with the PFam dataset that can be downloaded [here](https://www.kaggle.com/datasets/googleai/pfam-seed-random-split).
+Out of the box DeepProteo will work with this dataset, and it will be automatically be picked up if placed in the ROOT directory of the project. The dataset path can also be specified in the `YAML` configuration for the pipeline you are using.
+However the framework is designed to be modular and extensible, and can be used with any dataset and formatting by adding an appropriate `DataLoader` class.
+
+
 ## CLI Usage
 
 DeepProteo provides three main commands when used through the CLI: `dptokenize`, `dptrain`, `predict`. 
