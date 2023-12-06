@@ -14,10 +14,6 @@ The module is designed around the [PFam](https://en.wikipedia.org/wiki/Pfam) dat
 families that is experimental biologists researching specific proteins. Models trained using DeepProteo
 can be used to predict the family of a protein based on its amino acid sequence.
 
-DeepProteo is primarily designed to be used with the PFam dataset that can be downloaded [here](https://www.kaggle.com/datasets/googleai/pfam-seed-random-split).
-Out of the box DeepProteo will work with this dataset, and it will be automatically be picked up if placed in the ROOT directory of the project.
-However the framework is designed to be modular and extensible, and can be used with any dataset and formatting by adding an appropriate `DataLoader` class.
-
 ## Installation
 
 DeepProteo can be installed by first cloning the repository and then installing the package using either `pip` or `Docker`. 
@@ -55,6 +51,13 @@ To run the Docker image, run the following command.
 docker run -i -t deepproteo-image /bin/bash
 ```
 This will start a bash shell in the Docker container. You can then run the DeepProteo CLI commands as described below.
+
+
+## Input Data
+
+DeepProteo is primarily designed to be used with the PFam dataset that can be downloaded [here](https://www.kaggle.com/datasets/googleai/pfam-seed-random-split).
+Out of the box DeepProteo will work with this dataset, and it will be automatically be picked up if placed in the ROOT directory of the project. The dataset path can also be specified in the `YAML` configuration for the pipeline you are using.
+However the framework is designed to be modular and extensible, and can be used with any dataset and formatting by adding an appropriate `DataLoader` class.
 
 
 ## CLI Usage
