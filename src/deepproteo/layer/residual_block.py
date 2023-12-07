@@ -10,7 +10,10 @@ class ResidualBlock(keras.layers.Layer):
     The residual block used by ProtCNN (https://www.biorxiv.org/content/10.1101/626507v3.full).
 
     Args:
-        dilation: Dilation rate of the first convolution
+        out_channels: Number of output channels in each convolution layer.
+        kernel_size: Kernel size of the convolution layers.
+        dilation: Dilation rate of the first convolution layer.
+        name: Name of the layer.
     """
 
     def __init__(
@@ -52,7 +55,14 @@ class ResidualBlock(keras.layers.Layer):
         )
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
-        """Pass inputs through residual layer."""
+        """Pass inputs through residual layer.
+
+        Args:
+            inputs: Input tensor.
+
+        Returns:
+            Output tensor.
+        """
         residual = inputs
 
         x = self.batch_norm_1(inputs)
@@ -68,7 +78,11 @@ class ResidualBlock(keras.layers.Layer):
         return x
 
     def build(self, input_shape: tf.TensorShape) -> None:
-        """Build the residual layer calling build sub layers."""
+        """Build the residual layer calling build sub layers.
+
+        Args:
+            input_shape: Input shape of the layer.
+        """
         self.batch_norm_1.build(input_shape=input_shape)
         conv_1_input_shape = self.batch_norm_1.compute_output_shape(input_shape=input_shape)
         self.conv_1.build(input_shape=conv_1_input_shape)

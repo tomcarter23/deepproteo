@@ -7,10 +7,15 @@ from .residual_block import ResidualBlock
 
 
 class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attributes
-    """Implementation of the ProtCNN.
+    """Implementation of the baseline ProtCNN inspired by the paper:
+    https://www.biorxiv.org/content/10.1101/626507v1.full.pdf
 
     Args:
         conv_out_channels: Number of output channels in each convolution layer.
+        num_classes: Number of classes to predict.
+        res_kernel_size: Kernel size of the residual block.
+        max_pool_size: Size of the max pool layer.
+        name: Name of the layer.
     """
 
     def __init__(
@@ -59,7 +64,14 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         )
 
     def call(self, inputs, *args, **kwargs):  # pylint: disable=unused-argument
-        """Pass inputs through ProtCNN."""
+        """Pass inputs through ProtCNN.
+
+        Args:
+            inputs: Input tensor of shape (batch_size, sequence_length, num_features).
+
+        Returns:
+            Output tensor of shape (batch_size, num_classes).
+        """
         x = self.conv_1(inputs)
         x = self.residual_block_1(x)
         x = self.residual_block_2(x)
@@ -70,7 +82,11 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         return x
 
     def build(self, input_shape: tf.TensorShape) -> None:
-        """Build the ProtCNN model calling build sub layers."""
+        """Build the ProtCNN model calling build sub layers.
+
+        Args:
+            input_shape: Shape of the input tensor.
+        """
         self.conv_1.build(input_shape=input_shape)
         residual_block_1_input_shape = self.conv_1.compute_output_shape(input_shape=input_shape)
         self.residual_block_1.build(input_shape=residual_block_1_input_shape)
@@ -91,7 +107,11 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
 
     @classmethod
     def from_config(cls, config):
-        """Create a ProtCNN from its config."""
+        """Create a ProtCNN from its config.
+
+        Args:
+            config: Config of the ProtCNN.
+        """
         return cls(
             conv_out_channels=config["conv_out_channels"],
             num_classes=config["num_classes"],
@@ -101,7 +121,11 @@ class ProtCNN(keras.layers.Layer):  # pylint: disable=too-many-instance-attribut
         )
 
     def get_config(self) -> Dict[str, Any]:
-        """Return config of ProtCNN."""
+        """Return config of ProtCNN.
+
+        Returns:
+            Config of ProtCNN.
+        """
         config = super().get_config()
         config.update(__class__=self.__class__.__name__)
         config.update(conv_out_channels=self.conv_out_channels)

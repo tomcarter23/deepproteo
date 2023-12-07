@@ -8,7 +8,9 @@ import tensorflow as tf
 
 
 class DataLoader:
-    """DataLoader for the protein dataset.
+    """DataLoader for the protein dataset. Loads data from csv files in
+    the format of the PFam dataset hosted on Kaggle
+    (https://www.kaggle.com/datasets/googleai/pfam-seed-random-split).
 
 
     Args:
@@ -40,11 +42,14 @@ class DataLoader:
 
     @staticmethod
     def reader(partition: str, data_path: os.PathLike) -> Tuple[pd.Series, pd.Series]:
-        """Read data from files.
+        """Read data from csv files.
 
         Args:
             partition: Partition to load.
             data_path: Path to the data.
+
+        Returns:
+            Tuple[pd.Series, pd.Series]: Data and labels.
         """
 
         data = []
@@ -59,7 +64,7 @@ class DataLoader:
         return all_data["sequence"], all_data["family_accession"]
 
     def _generate_data(self) -> Generator[Dict[str, tf.Tensor], None, None]:
-        """Generator that yields data.
+        """Generator that yields data to the tf.data.Dataset object.
 
         Yields:
             tf.data.Dataset elemements.
@@ -90,7 +95,7 @@ class DataLoader:
                 yield {"sequence": seq, "target": label}
 
     def get_tf_dataset(self) -> tf.data.Dataset:
-        """Return a tf.data.Dataset object.
+        """Return a tf.data.Dataset object for the given data.
 
         Returns:
             tf.data.Dataset: Dataset object.
@@ -121,7 +126,7 @@ class DataLoader:
         )
 
     def preprocess_seq(self, text) -> tf.Tensor:
-        """Preprocess text.
+        """Preprocess amino acid sequences.
 
         Args:
             text: Text to preprocess.
@@ -155,7 +160,7 @@ class DataLoader:
         return one_hot_seq
 
     def preprocess_label(self, label) -> tf.Tensor:
-        """Preprocess label.
+        """Preprocess protein family labels.
 
         Args:
             label: Label to preprocess.
@@ -175,7 +180,7 @@ class DataLoader:
         return one_hot_label
 
     def inverse_process_labels(self, labels: tf.Tensor) -> list[str]:
-        """Inverse preprocess label.
+        """Inverse preprocess label to protein family.
 
         Args:
             labels: Labels to preprocess.
@@ -189,7 +194,7 @@ class DataLoader:
         return [self.label2fam[label] for label in labels]
 
     def inverse_process_sequences(self, sequences: tf.Tensor) -> list[str]:
-        """Inverse preprocess sequences.
+        """Inverse preprocess sequences to amino acid sequences.
 
         Args:
             sequences: Sequences to preprocess.
@@ -210,6 +215,9 @@ class DataLoader:
 
     def get_class_weights(self, labels: pd.Series) -> Dict[int, float]:
         """Compute class weights as inverse of class frequencies.
+
+        Args:
+            labels: Labels to compute class weights for.
 
         Returns:
             Dict[int, float]: Dictionary mapping class indices to weights.
