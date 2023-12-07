@@ -11,10 +11,10 @@ metrics:
     num_thresholds: 200
   precision:
     name: precision
-    top_k: 10
+    top_k: null
   recall:
     name: recall
-    top_k: 10
+    top_k: null
   roc_auc:
     name: roc_auc
     num_thresholds: 200

@@ -1,0 +1,32 @@
+input_name: sequence
+model:
+    conv_out_channels: 109
+    max_pool_size: 5
+    res_kernel_size: 4
+output_name: target
+train:
+    batch_size: 256
+    early_stopping_config:
+        min_delta: 0.0001
+        monitor: val_loss
+        patience: 10
+    epochs: 400
+    reduce_lr_on_plateau_config:
+        factor: 0.5
+        monitor: val_loss
+        patience: 5
+    shuffle_buffer_size: 10000
+    steps_per_epoch: 50
+    tensorboard_log_dir: /home/tomcarter/deepproteo/src/../tensorboard_logs
+    use_early_stopping: true
+    use_reduce_lr_on_plateau: true
+    validation_steps: 10
+train_data_loader:
+    data_path: /home/tomcarter/deepproteo/src/../random_split
+    max_len: 120
+    split: train
+valid_data_loader:
+    data_path: /home/tomcarter/deepproteo/src/../random_split
+    max_len: 120
+    split: dev
+weight_classes: false
