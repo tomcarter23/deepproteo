@@ -132,6 +132,12 @@ It should be noted that if the hyperparameter optimization included model archit
 
 The `evaluation` results of the best and baseline model can be found in `preds_and_eval/best-model/eval_metrics.json` and `preds_and_eval/baseline-model/eval_metrics.json` respectively.
 
+For extra information I have included a screenshot of the tensorboad logs of the `best-model` training. This screenshot can also be found in `models_and_configs/best-model/tensorboard-logs.png`. 
+It can be seen that the loss and accuracy curves of the train and validation datasets are similar and not diverging, indicating that the model is not overfitting.
+You can also see that the learning rate is decaying as expected, which improves the performance of the model, prevents overfitting and allows the model to converge to an optimal minima. 
+
+![tensorboard-logs.png](models_and_configs%2Fbest-model%2Ftensorboard-logs.png)
+
 The configuration files that train the best and baseline models can be found in `models_and_configs/best-model/` and `models_and_configs/baseline-model/` respectively. The configuration files can be used to re-train the models using the `dptrain` CLI tool.
 
 As a sanity check I recreated the plot of `# Families` vs `Family size` that was provided in the notebook. I plot this distribution for the `test` dataset and the predictions of the `best-model` on the `test` dataset. The plot can be found in `preds_and_eval/best-model/family_size_distribution.png` and is shown below. 
