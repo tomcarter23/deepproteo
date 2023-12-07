@@ -44,7 +44,7 @@ def test_train_api():
     config = ProteinModelConfig(
         model=TestModelConfig(num_classes=10),
         train_data_loader=data_loader_config,
-        val_data_loader=data_loader_config,
+        valid_data_loader=data_loader_config,
         train=TrainConfig(
             epochs=1,
         )
@@ -97,12 +97,12 @@ def test_predict_evaluate_api():
     data_loader_config = DataLoaderConfig(
         word2id=word2id,
         fam2label=fam2label,
-        max_len=10,
+        max_len=120,
         data_path=str(TEST_DATA_PATH),
         split="partition1",
     )
 
-    config = PredictEvaluateConfig(data_loader_config=data_loader_config)
+    config = PredictEvaluateConfig(data_loader=data_loader_config)
 
     temp_out_dir = "../tmp_output"
 
