@@ -1,5 +1,3 @@
-import tensorflow as tf
-
 from deepproteo.model import ProteinModel
 from deepproteo.layer import ProtCNN
 from deepproteo.data_loader import DataLoader

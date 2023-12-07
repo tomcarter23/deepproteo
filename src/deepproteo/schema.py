@@ -1,5 +1,5 @@
 # pylint: disable=too-few-public-methods
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import pydantic
 from tensorflow import keras
@@ -288,8 +288,8 @@ class PrecisionMetricConfig(pydantic.BaseModel):
     """
 
     name: str = pydantic.Field(default="precision", description="Name of the metric.")
-    top_k: int = pydantic.Field(
-        default=10, description="The top-k predictions to consider when calculating precision"
+    top_k: Optional[int] = pydantic.Field(
+        default=None, description="The top-k predictions to consider when calculating precision"
     )
 
     class Config:  # pylint: disable=missing-class-docstring
@@ -310,8 +310,8 @@ class RecallMetricConfig(pydantic.BaseModel):
     """
 
     name: str = pydantic.Field(default="recall", description="Name of the metric.")
-    top_k: int = pydantic.Field(
-        default=10, description="The top-k predictions to consider when calculating recall"
+    top_k: Optional[int] = pydantic.Field(
+        default=None, description="The top-k predictions to consider when calculating recall"
     )
 
     class Config:  # pylint: disable=missing-class-docstring
