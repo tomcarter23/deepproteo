@@ -116,19 +116,19 @@ The best model was then used to predict the labels of the whole test dataset and
 - `categorical_accuracy`: 0.981
 - `roc_auc`: 0.723
 - `precision_recall_auc`: 0.713
-- `precision`: 0.099
-- `recall`: 0.993
+- `precision`: 0.993
+- `recall`: 0.976
 
 This is in contrast to the results of the baseline model in the provided notebook which were:
 
 - `categorical_accuracy`: 0.971
 - `roc_auc`: 0.718
-- `precision_recall_auc`: 0.699
-- `precision`: 0.099
-- `recall`: 0.987
+- `precision_recall_auc`: 0.698
+- `precision`: 0.994
+- `recall`: 0.960
 
-As can be seen, a modest improvement is made when using the best model found by the hyperparameter tuning process. The `categorical_accuracy` is improved by `0.010`, and the `precision_recall_auc` is improved by `0.014`.
-It can be noted that both models suffer from a low `precision` score, which is likely due to the class imbalance in the dataset and the large number of classes. 
+As can be seen, a modest improvement is made when using the best model found by the hyperparameter tuning process. The `categorical_accuracy` is improved by `0.010`, the `roc_auc` is improved by `0.005`, the `precision_recall_auc` is improved by `0.015`, the `precision` is worsened by `0.001`, and the recall is improved by `0.016`.
+It should be noted that if the hyperparameter optimization included model architecture hyperparameters, such as the number of `ResidualBlock` layers, the number of `Conv1D` layers in each `ResidualBlock`, etc. then the improvement could likely be more significant. However, these were not investigated in the interest of time.
 
 The `evaluation` results of the best and baseline model can be found in `preds_and_eval/best-model/eval_metrics.json` and `preds_and_eval/baseline-model/eval_metrics.json` respectively.
 
