@@ -60,6 +60,8 @@ The software is tested using the `pytest` library. The tests can be found in the
 - `unit`: Contains unit tests for the individual components of the software. These tests are placed alongsize the components they are testing. For example, the `layers/` directory contains unit tests for the layers in the `layers/` directory.
 - `integration`: Contains integration tests for the software. These tests are placed in the `tests/` directory. These tests test the software as a whole, and are used to ensure that the software is working as expected and components are interacting correctly.
 
+Where relevant useful tests use the `hypothesis` library to generate test cases, and mocking is used to isolate components from each other.
+
 ## Hyperparameters
 
 Training an optimal machine learning model often revolves around choosing the correct hyperparameters. The following lists the hyperparameters that were either chosen or exposed to the user through the model `schema`.
