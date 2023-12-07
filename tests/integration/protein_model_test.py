@@ -1,4 +1,5 @@
 import os
+import math
 
 import tensorflow as tf
 from tensorflow import keras
@@ -78,7 +79,7 @@ def test_prot_cnn_can_be_trained_on_simple_input():
     assert history.history["loss"][0] > 0.0
     assert history.history["loss"][0] != float("inf")
     assert history.history["loss"][0] != float("-inf")
-    assert history.history["loss"][0] != float("nan")
+    assert not math.isnan(history.history["loss"][0])
 
 
 def test_protein_model_can_be_trained_saved_loaded_and_predicted_on():
