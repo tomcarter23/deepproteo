@@ -7,7 +7,16 @@ from deepproteo import layer
 
 
 class ProteinModel(keras.Model):  # pylint: disable=abstract-method
-    """Protein model class."""
+    """Protein model class. This class is a wrapper around a set of
+    keras layers that are used to build a model for protein data.
+
+    Args:
+        model: Keras layer that will be used to build the model.
+        input_name: Name of the input tensor.
+        input_data_shape: Shape of the input data.
+        output_name: Name of the output tensor.
+        name: Name of the model.
+    """
 
     def __init__(
         self,
@@ -70,6 +79,8 @@ class ProteinModel(keras.Model):  # pylint: disable=abstract-method
 
     @tf.function
     def test_step(self, data):
+        """Test step for the model keras model."""
+
         # Unpack the data
         x, y = data[self.input_name], data[self.output_name]
 
