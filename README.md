@@ -4,26 +4,32 @@
 [![Supported OS](https://shields.io/badge/platform-linux%20|%20macos%20(x64/arm)%20-%2387B)]()
 ## DeepProteo
 
-DeepProteo is a modular framework for training neural network models to predict protein families.
+DeepProteo is a modular framework for training neural network models to predict protein families based on their amino acid sequences.
 The framework is designed to be modular and extensible, allowing users to easily add new models, 
 train them, and evaluate their performance. All of these features are available through a command
 line interface (CLI) and a Python API allowing users to easily integrate DeepProteo into their
-existing workflows. 
+existing workflows. Descriptions on how to use the CLI and API are provided below.
 
 The module is designed around the [PFam](https://en.wikipedia.org/wiki/Pfam) database of protein 
-families that is experimental biologists researching specific proteins. Models trained using DeepProteo
-can be used to predict the family of a protein based on its amino acid sequence.
+families. The purpose of the PFam database is to provide a comprehensive and accurate classification
+of protein families and domains. The process of classifying sequences manually is a laborious and
+time consuming process, this is where DeepProteo comes in. 
+
+Neural network models have shown great performance in the field of protein classification. Notably the [ProtCNN](https://www.biorxiv.org/content/10.1101/626507v3.full) architecture has shown great performance in the field.
+DeepProteo implements a model inspired by the ProtCNN architecture as the default model, however because of the modular design of the framework, users can easily add their own models.
+
 
 ## Installation
 
 DeepProteo can be installed by first cloning the repository and then installing the package using either `pip` or `Docker`. 
+The following sections describe how to install the package using either method.
 
 ### Pip
 
-It is recommended that you use a `pyenv` virtual environment to install the package.
+It is recommended that you use a `pyenv` virtual environment to install the package. DeepProteo requires Python 3.9 or above.
 
 ```shell
-git clone ****   <--- add link if shared
+git clone ****   <--- add link if shared or public
 cd deepproteo
 python -m venv venv
 source venv/bin/activate
@@ -31,7 +37,7 @@ pip install -e .
 ```
 
 To contribute to the development of DeepProteo, you can install the package in editable mode with the
-development and test dependencies.
+development and test dependencies. This will install the testing environment and the pre-commit hooks.
 
 ```shell
 pip install -e ".[dev,test]"
@@ -60,24 +66,32 @@ Out of the box DeepProteo will work with this dataset, and it will be automatica
 However the framework is designed to be modular and extensible, and can be used with any dataset and formatting by adding an appropriate `DataLoader` class.
 
 
+## Main Components
+
+The DeepProteo framework is constructed from a number of main components that are described below.
+
+* `DataLoader` - The `DataLoader` class is responsible for loading the data from the input files and transforming it into a format that can be used by the model.
+* `ProteinModel` - The `ProteinModel` class is the main model class that is used to construct the neural network model.
+* `api` - The `api` contains the functions that are used to interact with the framework to enable a train or predict pipeline.
+* `schema` - The `schema` completely defines the configuration of the classes in the framework that are used for the selected pipeline.
+
 ## CLI Usage
 
 DeepProteo provides three main commands when used through the CLI: `dptokenize`, `dptrain`, `predict`. 
 
-* `dptokenize` is used to generate a tokenization configuration of protein sequences that
+* `dptokenize` is used to generate a tokenization configuration of protein sequences and protein families that is used to transform the intput data into a format that can be used by the model.
 * `dptrain` is used to train a `ProteinModel` model using a tokenized dataset.
 * `predict` is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality.
 
-A number of optional arguments are available for each command to allow users customization. However more advanced
-customization can be achieved by using `YAML` configuration.
+A number of optional arguments are available for each command to allow users come limited customization (parameters such as `batch_size`). However, more advanced
+and granular customization can be achieved by using `YAML` configuration.
 
 ### dptokenize
 
 The `dptokenize` command is used to generate a tokenization configuration of protein sequences that
 is used by the model. The command takes two arguments, the path to the file containing the
 protein sequences, and the split to use (`train` or `test` for example). The command also takes a number of optional arguments that can be used to control
-the tokenization process. The command outputs a tokenized dataset to the current working directory
-with the same name as the input file but with the extension `.tokenized`.
+the tokenization process. The command outputs a tokenized dataset to the current working directory.
 
 ```shell
 dptokenize [options] <data> <split>
@@ -87,13 +101,14 @@ dptokenize [options] <data> <split>
 
 | Option            | Description                                                            |
 |-------------------|------------------------------------------------------------------------|
-| `--out-file`         | The path to the output file to store the configuration in `JSON` format. |
+| `--out-file`      | The path to the output file to store the configuration in `JSON` format. |
 | `--vocab-exclude` | A list of tokens to exclude from the vocabulary in the format `A,B,C`. |
 
 
 ### dptrain
 
-The `dptrain` command is used to train a `ProteinModel`. The command takes two arguments, the tokenization config, and the model `YAML` config. The command also takes a number of optional arguments that can be used to control the training process. The command outputs a trained model and associated configuration files to the `models_and_configs/` and specified subdirectory, the training of the model is also monitored by `Tensorboard` and the logs are saved to the `tensorboard_logs/` directory and subdirectory with the same name.
+The `dptrain` command is used to train a `ProteinModel`. The command takes two arguments, the tokenization config, and the model `YAML` config. The command also takes a number of optional arguments that can be used to control the training process. The command saves a trained model and associated configuration files to the `models_and_configs/` and specified subdirectory allowing training results to be reproducible.
+The training of the model is also monitored by `Tensorboard` and the logs are saved to the `tensorboard_logs/` directory and subdirectory with the optionally specified output name.
 
 ```shell
 dptrain [options] <tokenization-config> <model-config>
@@ -109,7 +124,8 @@ dptrain [options] <tokenization-config> <model-config>
 | `-bs\--batch-size`     | The batch size to use during training.                                                                                                                  |
 | `-v\--verbosity`       | The verbosity level to use during training.                                                                                                             |
 
-The model config is a `YAML` file that completely defines the `ProteinModel` and how to train it. Adjusting the config allows fine grained and easy control over the train stage. The following is an example of a model config that completely defines teh `baseline-model`, it can be found in `default-model-config.yaml`.
+The model config is a `YAML` configuration file that completely defines the `ProteinModel` and how to train it. Adjusting the config allows fine grained and easy control over the train pipeline. The following is an example of a model config that completely defines the default ProtCNN `baseline-model` implemented in DeepProteo. 
+This default configuration file can be generated using the `--generate-config` flag.
 
 ```yaml
 input_name: sequence
@@ -143,12 +159,14 @@ valid_data_loader:
   data_path: /Users/tomcarter/instadeep/deepproteo/src/../random_split
   max_len: 120
   split: dev
-weight_classes: true
+weight_classes: false
 ```
 
 ### dppredict
 
-The `dppredict` command is used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. The command outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
+The `dppredict` command is used to predict the protein family from a set of amino acid sequences using a trained `ProteinModel`. The command also evaluates the prediction quality. 
+The command takes three arguments, the tokenization config, the prediction and evaluation `YAML` config, and the trained model. The command also takes a number of optional arguments that can be used to control the prediction process. 
+The command outputs predictions as `CSV` files to `preds_and_eval` directory and the name specified subdirectory along with the evaluation metrics saved as a `JSON`.
 
 ```shell
 dppredict [options] <tokenization-config> <prediction-config> <model>
@@ -163,7 +181,8 @@ dppredict [options] <tokenization-config> <prediction-config> <model>
 | `-n\--num-samples`  | The number of samples from the associated dataset to use during prediction.                                                  |
 
 
-The prediction config is a `YAML` file that completely defines the prediction and evaluation process. Adjusting the config allows fine grained and easy control over the predict and evaluate stage. The following is an example of a prediction config which can be found in `default-pred-eval-config.yaml`.
+The prediction config is a `YAML` file that completely defines the prediction and evaluation process. Adjusting the config allows fine grained and easy control over the predict and evaluate pipeline and the evaluation metrics used. 
+The following is an example of a prediction config which can be generated using the `--generate-config` flag.
 
 ```yaml
 batch_size: 10000
@@ -190,13 +209,13 @@ metrics:
 
 ## API Usage
 
-DeepProteo can also be used through a Python API. The API provides a number of classes that can be used to train and evaluate models. The API also provides a number of utility functions that can be used to train `ProteinModels` and predict protein families with these models, and evaluate the predictions.
+DeepProteo can also be used through the Python API. The API provides a number of functions, classes and schemas that can be used to train and evaluate models.
 This allows users to easily integrate DeepProteo into their existing workflows and software.
 The following sections describe the main classes and functions provided by the API.
 
 ### Schema
 
-Each of the steps in the DeepProteo pipeline is configured using configuration classes that define the schema of the objects at each step. For example the `ProteinModelConfig()` fully defines the construction of a `ProteinModel`. The schema is defined and validated using the `pydantic` library. The schema is defined in the `deepproteo.schema` module. This approach allows for new features to be easily added to the package in a modular way. The following section gives an example schema that could be added to expand on the reported metrics in the `predict` stage.
+Each of the steps in the DeepProteo pipeline is configured using configuration classes that define the schema of the objects at each step. For example the `ProteinModelConfig()` fully defines the construction of a `ProteinModel`. The schema is defined and validated using the `pydantic` library. This approach allows for new features to be easily added to the package in a modular way. The following section gives an example schema skeleton that could be added to expand on the reported metrics in the `predict` stage.
 
 ```python
 from typing import Optional
@@ -205,15 +224,15 @@ from pydantic import BaseModel, Field
 
 class MyCustomMetric(BaseModel):
     name: str = Field(..., description="The name of the metric.")
-    parameter_1: float = Field(..., description="The value of the metric.")
-    parameter_2: Optional[float] = Field(None, description="The value of the metric.")
+    parameter_1: float = Field(..., description="The parameter1 value of the metric.")
+    parameter_2: Optional[float] = Field(None, description="The parameter2 value of the metric.")
 
 ```
 
 ### ProteinModel
 
-The `ProteinModel` class is the main class provided by the API. The class is used to define any models that are used to predict protein families.
-This allows the user to easily define their own model architectures and use them with the DeepProteo API. The class is a subclass of `keras.Model` and therefore any set of layers defined using the `keras.layers.Layer` API can be used with the DeepProteo `ProteinModel`.
+The `ProteinModel` class is the main class used in DeepProteo. The class is used to define any models that are trained to predict protein families.
+This allows the user to easily define their own model architectures and it them with DeepProteo. The class is a subclass of `keras.Model` and therefore any set of layers defined using the `keras.layers.Layer` API can be used with the DeepProteo `ProteinModel`.
 The following code snippet shows how to define a `ProteinModel` containing a custom model architecture.
 
 ```python
@@ -223,10 +242,12 @@ from deepproteo.model import ProteinModel
 class MyCustomModel(tf.keras.layer.Layer):
     def __init__(self, num_classes, **kwargs):
         super().__init__(**kwargs)
+        self.flatten = tf.keras.layers.Flatten()
         self.dense = tf.keras.layers.Dense(num_classes, activation="softmax")
 
     def call(self, inputs):
-        return self.dense(inputs)
+        x = self.flatten(inputs)
+        return self.dense(x)
         
 my_protein_model = ProteinModel(
     model=MyCustomModel(num_classes=10),
@@ -241,7 +262,7 @@ The custom model can then be trained using the `train` method of the `api` or us
 
 ### Train
 
-The DeepProteo API also provides a `train` function that can be used to train a `ProteinModel` using a tokenized dataset. The function takes a `ProteinModel` instance, a tokenized dataset, and a number of optional arguments that can be used to control the training process. The function outputs a trained model and associated configuration files to the specified directory, the training of the model is also monitored by `Tensorboard` and the logs are saved to a directory with the same name.
+The DeepProteo API also provides a `train` function that can be used to train a `ProteinModel`. The function takes a `ProteinModel` instance, a tokenized dataset, and a number of optional arguments that can be used to control the training process. The function outputs a trained model and associated configuration files to the specified directory, the training of the model is also monitored by `Tensorboard` and the logs are saved to a directory with the same name.
 
 ```python
 from deepproteo.api import train
@@ -249,7 +270,7 @@ from deepproteo.api import train
 train(
     config=ProteinModelConfig(),
     logs_dir="logs",
-    tokenization_config=TokenizationConfig(),
+    tokenization_config=tokenization_config,
     verbosity=1
 )
 ```
@@ -257,12 +278,12 @@ train(
 ## Predict and Evaluate
 
 The DeepProteo API also provides a `predict_evaluate` function that can be used to predict the family of a protein sequence using a trained `ProteinModel` and evaluate the prediction quality. The function takes a `ProteinModel` instance, a tokenized dataset, and a number of optional arguments that can be used to control the prediction process. The function outputs predictions as `CSV` files to the specified directory along with the evaluation metrics saved as a `JSON`.
-The following code snippet shows how to use the `predict_evaluate` function inside your own Python code.
+The following code snippet shows how to use the `predict_evaluate` function inside your own Python code with the custom metric defined in the previous section.
 
 ```python
 def predict_evaluate(
     model=my_protein_model,
-    config=PredictEvaluateConfig(my_custom_metric=MyCustomMetric()),
+    config=PredictEvaluateConfig(my_custom_metric=MyCustomMetricConfig()),
     tokenization_config=tokenization,
     batch_size=64,
     output_path="output_dir",
@@ -275,8 +296,8 @@ def predict_evaluate(
 DeepProteo provides a jupyter notebook that can be used to tune the hyperparameters of a `ProteinModel`. The tuninig uses the `Ray Tune` library and the `Ax` hyperparameter optimization library to perform the optimization. 
 The notebook can be found in `hyperopt/deepproteo-hyperopt.py`. An example hyperparameter optimization has been pre-run in the notebook and the results can be found in `hyperopt/results.csv`.
 
-To perform a custom hyperparameter optimization the user can define a custom `train_evaluate` function that takes in the parameters to be optimized and creates a `ProteinModel` using these parameters. 
-The parameters to optimize are returned as a dictionary. The following code snippet shows an example of a `train_evaluate` function that can be used to optimize `batch_size` parameter.
+To perform a custom hyperparameter optimization the user can define a custom `train_evaluate` function that takes in the parameters to be optimized and creates and trains a `ProteinModel`. 
+The parameters to optimize are returned as a dictionary. The following code snippet shows an example of a `train_evaluate` function that can be used to optimize the `batch_size` parameter with `validation_accuracy` as the objective metric.
 
 ```python
 import json
