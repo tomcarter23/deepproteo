@@ -7,16 +7,26 @@ import tensorflow as tf
 from deepproteo.api import predict_evaluate, train
 from deepproteo.schema import PredictEvaluateConfig, DataLoaderConfig, ProteinModelConfig, TrainConfig
 from deepproteo.utils import get_project_root
+from deepproteo.layer import SimpleModel
+from deepproteo.model import ProteinModel
 
 
 TEST_DATA_PATH = get_project_root() / "../tests/test_data"
-TEST_MODEL_PATH = get_project_root() / "../tests/test_model"
 
 
 def test_train_api():
     """Test train api works as expected with a simple model."""
 
-    test_model = tf.keras.models.load_model(TEST_MODEL_PATH / "test_model_train.keras")
+    simple_model = SimpleModel(
+        num_classes=10,
+    )
+
+    test_model = ProteinModel(
+        model=simple_model,
+        input_name="sequence",
+        output_name="target",
+        input_data_shape=(120, 5),
+    )
 
     word2id = {"<pad>": 0, "<unk>": 1, "A": 2, "B": 3, "C": 4}
     fam2label = {"<unk>": 0, "PF03965.16": 1, "PF08512.12": 2}
@@ -84,7 +94,16 @@ def test_train_api():
 def test_predict_evaluate_api():
     """Test predict evaluate api works as expected with a simple model."""
 
-    test_model = tf.keras.models.load_model(TEST_MODEL_PATH / "test_model_pred.keras")
+    simple_model = SimpleModel(
+        num_classes=3,
+    )
+
+    test_model = ProteinModel(
+        model=simple_model,
+        input_name="sequence",
+        output_name="target",
+        input_data_shape=(120, 5),
+    )
 
     word2id = {"<pad>": 0, "<unk>": 1, "A": 2, "B": 3, "C": 4}
     fam2label = {"<unk>": 0, "PF03965.16": 1, "PF08512.12": 2}
