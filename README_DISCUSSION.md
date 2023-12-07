@@ -113,24 +113,36 @@ The results of the hyperparameter tuning can be found in the `hyperopt/results/`
 
 The best model was then used to predict the labels of the whole test dataset and the prediction performance was evaluated using the `dppredict` CLI tool. The resulting dataset is not included in the repository due to it's size, however the evaluation results can be found in `preds_and_eval/best-model/eval_metrics.json'. The results are as follows:
 
-- `categorical_accuracy`: 0.98
-- `roc_auc`: 0.72
-- `precision_recall_auc`: 0.71
+- `categorical_accuracy`: 0.981
+- `roc_auc`: 0.723
+- `precision_recall_auc`: 0.713
 - `precision`: 0.099
-- `recall`: 0.99
+- `recall`: 0.993
 
 This is in contrast to the results of the baseline model in the provided notebook which were:
 
-- `categorical_accuracy`: 0.96
-- `roc_auc`: 0.71
-- `precision_recall_auc`: 0.68
-- `precision`: 0.098
-- `recall`: 0.98
+- `categorical_accuracy`: 0.971
+- `roc_auc`: 0.718
+- `precision_recall_auc`: 0.699
+- `precision`: 0.099
+- `recall`: 0.987
 
-As can be seen, a modest improvement is made when using the best model found by the hyperparameter tuning process. The `categorical_accuracy` is improved by 2%, and the `precision_recall_auc` is improved by 3%.
+As can be seen, a modest improvement is made when using the best model found by the hyperparameter tuning process. The `categorical_accuracy` is improved by `0.010`, and the `precision_recall_auc` is improved by `0.014`.
 It can be noted that both models suffer from a low `precision` score, which is likely due to the class imbalance in the dataset and the large number of classes. 
 
-The configuration files that train the best and baseline models can be found in `models_and_configs/best-model/` and `models_and_configs/baseline-model/` respectively. The configuration files can be used to train the models using the `dptrain` CLI tool.
+The `evaluation` results of the best and baseline model can be found in `preds_and_eval/best-model/eval_metrics.json` and `preds_and_eval/baseline-model/eval_metrics.json` respectively.
+
+The configuration files that train the best and baseline models can be found in `models_and_configs/best-model/` and `models_and_configs/baseline-model/` respectively. The configuration files can be used to re-train the models using the `dptrain` CLI tool.
+
+As a sanity check I recreated the plot of `# Families` vs `Family size` that was provided in the notebook. I plot this distribution for the `test` dataset and the predictions of the `best-model` on the `test` dataset. The plot can be found in `preds_and_eval/best-model/family_size_distribution.png` and is shown below. 
+
+![family_sizes_test_preds.png](preds_and_eval%2Fbest-model%2Ffamily_sizes_test_preds.png)
+
+As can be seen, the distribution of the `predictions` is very similar to the distribution of the `test` dataset, this is emphasized with the `Ratio` bar that I have included on the plot. 
+To the far right of the plot, where family sizes are large, the model performs exceptionally well. This is to be expected because the most training data is available for these families. Predictions are still good for families with smaller sizes, however the model does not perform quite as well. This is likely due to the relative lack of training data for these families.
+
+As part of the next steps, plots like the one shown above could be auto generated when predicting labels with a model using the `dppredict` CLI tool. This would allow for a more in depth analysis of the model performance.
+These could automatically be published to a dashboard using `Plotly` allowing the user to have a more in depth analysis of the model performance.
 
 ## Future Work
 
