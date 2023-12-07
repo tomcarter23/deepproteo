@@ -43,6 +43,12 @@ development and test dependencies. This will install the testing environment and
 pip install -e ".[dev,test]"
 ```
 
+Run the following command in the root directory of the project to run the testing suite.
+
+```shell
+pytest
+```
+
 ### Docker
 
 DeepProteo can also be run using Docker. To build the Docker image, run the following command from the root of the repository.
