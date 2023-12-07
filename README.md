@@ -340,7 +340,7 @@ Any parameter of the `ProteinModel` that is exposed in the `ProteinModelConfig` 
 
 ## Dependencies
 
-Below are the minimum dependencies required to run DeepProteo. Dependencies without a version do not have a strict requirement.
+Below are the minimum dependencies required to run DeepProteo. Dependencies without a version do not have a strict requirement. A strict list of stable requirements can be found in `stable_requirements.txt`
 
 | Package                                               | Version                              |
 |-------------------------------------------------------|--------------------------------------|
